@@ -7,3 +7,5 @@
 - 每週一至週五早上自動更新（`.github/workflows/update.yml`），也可在 Actions 頁手動執行
 - 某通路抓取失敗時沿用上次成功的資料，並在網頁標示
 - 中國信託的上架清單與風險屬性為手動擷取的版本，日期顯示於網頁
+- 點基金可展開配息紀錄；MoneyDJ 只提供最近 24 筆，`data/dividends.json` 會逐日累積
+- 線上與累計人數由 `counter/`（Cloudflare Worker + D1）計算，只存隨機編號與最後回報時間

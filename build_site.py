@@ -10,7 +10,8 @@ from pathlib import Path
 import blackrock_funds as bf
 
 ROOT = Path(__file__).resolve().parent
-STATE, DOCS, BUILD = ROOT / "data" / "last.json", ROOT / "docs", ROOT / "build"
+STATE, HISTORY = ROOT / "data" / "last.json", ROOT / "data" / "dividends.json"
+DOCS, BUILD = ROOT / "docs", ROOT / "build"
 
 
 def merge_with_last(rows, last, today):
@@ -37,6 +38,16 @@ def merge_with_last(rows, last, today):
     return by_bank, dates, stale
 
 
+def merge_history(old, new):
+    """配息明細逐日累積（MoneyDJ 只給最近 24 筆）：同基準日以新抓到的為準，新到舊排序。"""
+    out = {}
+    for code in sorted(old.keys() | new.keys()):
+        recs = {r[0]: r for r in old.get(code, [])}
+        recs.update({r[0]: r for r in new.get(code, [])})
+        out[code] = sorted(recs.values(), key=lambda r: bf._date_key(r[0]), reverse=True)
+    return out
+
+
 def main():
     now = datetime.now(timezone(timedelta(hours=8)))
     last = json.loads(STATE.read_text("utf-8")) if STATE.exists() else {}
@@ -56,8 +67,9 @@ def main():
         sys.exit("沒有任何資料，網站維持原狀")
     meta.update(run=f"{now:%Y-%m-%d %H:%M}", bank=dates, stale=stale, div=max((r["date"] for r in merged), default=""))
 
+    hist = merge_history(json.loads(HISTORY.read_text("utf-8")) if HISTORY.exists() else {}, bf.load_history(files[-1]))
     DOCS.mkdir(exist_ok=True)
-    bf.write_query_html(merged, meta, DOCS / "index.html")
+    bf.write_query_html(merged, meta, DOCS / "index.html", hist)
     from openpyxl import Workbook, load_workbook
     xlsx = DOCS / "fund-query.xlsx"
     Workbook().save(xlsx)
@@ -68,6 +80,8 @@ def main():
     (DOCS / ".nojekyll").touch()
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps({"dates": dates, "rows": by_bank}, ensure_ascii=False, indent=0), "utf-8")
+    HISTORY.write_text("{\n" + ",\n".join(f"{json.dumps(c)}: {json.dumps(h, ensure_ascii=False)}" for c, h in hist.items()) + "\n}\n", "utf-8")
+    print(f"配息明細：{sum(1 for h in hist.values() if h)} 檔，共 {sum(map(len, hist.values()))} 筆")
     for b in bf.QUERY_BANKS:
         print(f"{b}: {len(by_bank[b])} 檔，資料日 {dates[b]}")
     if stale:

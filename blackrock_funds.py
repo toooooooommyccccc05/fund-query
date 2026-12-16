@@ -51,10 +51,10 @@ BANK_KEYS = ["chb", "cathay", "taishin", "fubon", "yuanta", "esun", "ctbc"]
 BANKS = [
     ("chb", "彰銀", "彰化銀行", "彰銀代號", "風險等級", "彰銀風險等級", "彰銀有上架的貝萊德基金"),
     ("cathay", "國泰", "國泰世華", "國泰代號", "風險屬性(本行)", "國泰風險屬性(本行)", "基金公司 貝萊德投信（不篩配息）"),
-    ("taishin", "台新", "台新", "台新代號", "風險報酬等級", "台新風險報酬等級", "境外 / 貝萊德投信(境外) / 後收（不篩配息）"),
-    ("fubon", "北富", "台北富邦", "北富代號", "風險等級", "北富風險等級", "關鍵字「貝萊德」+ 手續費收取方式「後收」"),
+    ("taishin", "台新", "台新", "台新代號", "風險報酬等級", "台新風險報酬等級", "境外 / 貝萊德投信(境外)（前收＋後收，不篩配息）"),
+    ("fubon", "北富", "台北富邦", "北富代號", "風險等級", "北富風險等級", "關鍵字「貝萊德」（前收＋後收，不含新台幣計價的境內基金）"),
     ("yuanta", "元大", "元大", "元大代號", "風險等級", "元大風險等級", "基金公司 國外-貝萊德投信"),
-    ("esun", "玉山", "玉山", "玉山代號", "風險報酬等級(本行)", "玉山風險報酬等級(本行)", "基金公司 貝萊德投信 + 後收型"),
+    ("esun", "玉山", "玉山", "玉山代號", "風險報酬等級(本行)", "玉山風險報酬等級(本行)", "基金公司 貝萊德投信（前收＋後收）"),
     ("ctbc", "中信", "中國信託", "中信代號", "風險屬性", "中信風險屬性", "基金系列 貝萊德投信（境外系列）（不篩配息）"),
 ]
 CHANNEL_MARKERS = ("樂退GO",)  # 同級別的特殊銷售通路代號：同一銀行重複時改用一般版
@@ -383,6 +383,7 @@ def extend_master(http: Http, master: dict[str, dict], codes: set[str]) -> None:
 # ====================================================================== MoneyDJ 配息
 
 MONEYDJ_DIV = "https://www.moneydj.com/funddj/yp/wb05.djhtm?a={}"
+HIST_KEEP = ("配息基準日", "除息日", "發放日", "每單位分配金額", "年化配息率%")  # 網頁展開的欄位
 DIV_KEEP = ("配息基準日", "除息日", "發放日", "狀態", "每單位分配金額", "年化配息率%", "幣別", "備註")
 
 
@@ -409,6 +410,7 @@ def moneydj_dividend(http: Http, code: str) -> dict:
     latest = max(data, key=lambda d: _date_key(d.get("配息基準日", "")))
     out.update({k: latest.get(k, "") for k in DIV_KEEP})
     out["配息紀錄筆數"] = len(data)
+    out["紀錄"] = [[d.get(k, "") for k in HIST_KEEP] for d in data]
     return out
 
 
@@ -489,7 +491,7 @@ def run_cathay(http: Http) -> list[dict]:
 
 TAISHIN_BASE = "https://taishinbankrwd.moneydj.com"
 TAISHIN_SEARCH = (TAISHIN_BASE + "/w/html/FundSearch.djhtm?searchType=&interest=FALSE&fundSelected=FALSE"
-                  "&marketType=0&B=47&C=2&FX=0&Fee=02&Brr=-1&Orderby=&Sort=&m=&T=0&sstr=&Page={}")
+                  "&marketType=0&B=47&C=2&FX=0&Fee=0&Brr=-1&Orderby=&Sort=&m=&T=0&sstr=&Page={}")
 
 
 def run_taishin(http: Http) -> list[dict]:
@@ -524,21 +526,37 @@ FUBON_READY_JS = """() => {
 }"""
 
 
-def run_fubon(http: Http, auto_install: bool) -> list[dict]:
-    """清單 XML 用 requests；明細頁 JS 載入，用 Playwright 一次一頁依序開（同時開多頁網站會回錯風險等級）。
-    網站 JS 內寫死的 API 帳密不使用。"""
+def fubon_items(http: Http) -> list[dict]:
+    """北富清單（XML，前收＋後收），排除境內基金與已下架的基金。"""
     body = ("pageSwitch=2&checkbox2=&checkbox1=&checkbox3=&checkbox4=&checkbox5=false"
             "&checkbox2_mo=false&checkbox1_mo=false&checkbox3_mo=false&checkbox4_mo=false"
             "&checkbox5_mo=false&radioButtonSelect=0&sortSelectOption=0"
             "&searchKeyword=" + quote("貝萊德") + "&"
-            + "&".join(f"selectBox{i}=0" for i in range(10)) + "&selectBox10=2")
+            + "&".join(f"selectBox{i}=0" for i in range(10)) + "&selectBox10=0")
     raw = http.fetch(FUBON_LIST, method="POST", data=body.encode(), cache=False,
                      headers={"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"})
     items = [{c.tag: html.unescape((c.text or "").strip()) for c in it}
              for it in ET.fromstring(raw.strip()).iter("item")]
+
+    def keep(x):
+        # 境內基金：新台幣計價，或外幣計價的證券投資信託／iShares 指數基金系列
+        if x.get("CURRENCY_CODE") == "TWD" or x.get("ORG_FUND_NAME") == "貝萊德外幣計價系列":
+            return False
+        # 已下架：沒有淨值日期也沒有漲跌（-999）；這些明細頁全是「--」，開了只會等到逾時
+        return bool(x.get("DATA_DATE")) or not x.get("DAY_VALUE", "").startswith("-999")
+
+    kept = [x for x in items if keep(x)]
+    log("北富", f"清單 {len(items)} 檔，排除境內與已下架 {len(items) - len(kept)} 檔")
+    return kept
+
+
+def run_fubon(http: Http, auto_install: bool) -> list[dict]:
+    """明細頁 JS 載入，用 Playwright 一次一頁依序開（同時開多頁網站會回錯風險等級）。
+    網站 JS 內寫死的 API 帳密不使用。"""
+    items = fubon_items(http)
     log("北富", f"清單 {len(items)} 檔，用瀏覽器逐頁抓明細")
 
-    from playwright.sync_api import TimeoutError as PWTimeout, sync_playwright
+    from playwright.sync_api import Error as PWError, sync_playwright
 
     def read_detail(browser, code: str) -> dict:
         page = browser.new_page()
@@ -548,9 +566,10 @@ def run_fubon(http: Http, auto_install: bool) -> list[dict]:
                     page.goto(FUBON_DETAIL.format(code), wait_until="domcontentloaded", timeout=60000)
                     page.wait_for_function(FUBON_READY_JS, timeout=30000)
                     break
-                except PWTimeout:
+                except PWError as e:  # 逾時或斷線：等一下再試，單頁失敗不影響整家
                     if attempt == 2:
-                        return {"對應備註": "明細頁載入逾時"}
+                        return {"對應備註": f"明細頁載入失敗：{str(e).splitlines()[0][:80]}"}
+                    time.sleep(5 * (attempt + 1))
             page.wait_for_timeout(500)
 
             def text(sel):
@@ -621,12 +640,12 @@ def run_esun(http: Http) -> list[dict]:
             "parameter": {"isOrderOnline": False, "sharpeShowFlag": False, "betaShowFlag": False,
                           "asdShowFlag": False, "esgShowFlag": False, "currentPage": page,
                           "pageWidth": 677, "sortCondition": "month3", "sortOrder": "desc",
-                          "tags": ["貝萊德投信|subBrkrgAgncyList", "後收型|cmsnFeeTypeList"],
+                          "tags": ["貝萊德投信|subBrkrgAgncyList"],
                           "prodList": [], "doSearch": True, "isInitial": False},
             "searchCondition": {
                 "keyWord": "", "themePlanList": [], "subBrkrgAgncyList": ["貝萊德投信"],
                 "priceCurrList": [], "invstObjList": [],
-                "dvdndAndExpns": {"dvdndFrqList": [], "cmsnFeeTypeList": ["B"]},
+                "dvdndAndExpns": {"dvdndFrqList": [], "cmsnFeeTypeList": []},
                 "invstAreaList": [], "regAreaList": [], "fundTypList": [],
                 "riskAndFlu": {"prdtRiskYieldLvlList": [],
                                "sharpeRatio": {"start": "", "end": "", "ynNoLimit": "Y"},
@@ -872,6 +891,8 @@ def write_excel(path: Path, cols, table, review, stats, bank_rows, master, notes
         for r in drows:
             r["年化配息率%"] = rate_value(r.get("年化配息率%", ""))
         sheet(wb.create_sheet("MoneyDJ配息", 3), dcols, drows, {"中文名稱": 46, "網址": 55})
+        hist = [dict(zip(("MoneyDJ代號", *HIST_KEEP), (c, *h))) for c, d in sorted(divs.items()) for h in d.get("紀錄", [])]
+        sheet(wb.create_sheet("配息明細", 4), ["MoneyDJ代號", *HIST_KEEP], hist)
     sheet(wb.create_sheet("說明"), ["項目", "內容"], notes, {"項目": 22, "內容": 110})
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
@@ -1009,13 +1030,26 @@ def load_query(xlsx: Path) -> tuple[list[dict], dict]:
     return rows, meta
 
 
+def load_history(xlsx: Path) -> dict[str, list[list[str]]]:
+    """「配息明細」→ {MoneyDJ代號: [[基準日, 除息日, 發放日, 每單位, 年化%], …]}，新到舊。"""
+    import openpyxl
+    wb = openpyxl.load_workbook(xlsx, read_only=True)
+    out: dict[str, list[list[str]]] = {}
+    if "配息明細" in wb.sheetnames:
+        for code, *rec in wb["配息明細"].iter_rows(min_row=2, values_only=True):
+            if code:
+                out.setdefault(code, []).append([str(v or "") for v in rec])
+    for recs in out.values():
+        recs.sort(key=lambda x: _date_key(x[0]), reverse=True)
+    return out
+
+
 # ---------------------------------------------------------------- 試算表
 # 配色
 RISK_LEVEL = {"P1": 0, "RR1": 1, "RR2": 1, "1": 1, "2": 1, "保守型": 2, "RR3": 2, "3": 2, "P2": 2,
               "穩健型": 3, "RR4": 3, "4": 3, "P3": 3, "成長型": 4, "積極型": 5, "RR5": 5, "5": 5, "P4": 5, "非常積極型": 6}
 RISK_FILL = ["D0EBF7", "DDE2E5", "C3E4DA", "FBF0C3", "F9DDB0", "F5CBC0", "F0A08C"]  # 藍 灰 綠 米黃 淡橘 粉 橘紅
 RED, GOLD, GREEN, PINK, GREY = "F91A1B", "FFB80D", "056439", "E86A97", "5B6670"
-HILITE = "FFFF00"  # 標記用黃底
 # 各通路的資產類別顏色；先後順序 = 表格排列順序。未設定的通路用預設
 THEME_DEFAULT = {"股票型": RED, "平衡型": GOLD, "債券型": GREEN, "貨幣型": GREY}
 THEME = {
@@ -1132,9 +1166,15 @@ def add_query_sheets(rows: list[dict], meta: dict, path: Path) -> None:
 
 
 # ---------------------------------------------------------------- 網頁
-def write_query_html(rows: list[dict], meta: dict, path: Path) -> None:
-    keys = ["bank", "asset", "fund", "cls", "cur", "fee", "name", "rate", "risk", "code", "date", "miss"]
-    data = {"banks": [[b, n] for b, n in QUERY_BANKS.items()], "theme": {b: {a: [c, text_on(c)] for a, c in theme(b).items()} for b in QUERY_BANKS}, "hl": HILITE, "curs": CURRENCIES, "meta": meta,
+COUNTER_URL = "https://fund-counter.howmanypeople.workers.dev"  # 計數服務網址（counter/worker.js）；空白 = 不顯示也不連線
+
+
+def write_query_html(rows: list[dict], meta: dict, path: Path, hist: dict | None = None) -> None:
+    keys = ["bank", "asset", "fund", "cls", "cur", "fee", "name", "rate", "risk", "code", "date", "miss", "mdj"]
+    data = {"banks": [[b, n] for b, n in QUERY_BANKS.items()], "theme": {b: {a: [c, text_on(c)] for a, c in theme(b).items()} for b in QUERY_BANKS}, "curs": CURRENCIES, "meta": meta,
+            "counter": COUNTER_URL,
+            "div": {c: h for c, h in (hist or {}).items() if c in {r["mdj"] for r in rows}},
+            "order": {b: list(dict.fromkeys(f for _, f in sorted((r["_k"][4], r["fund"]) for r in rows if r["bank"] == b))) for b in QUERY_BANKS},
             "level": RISK_LEVEL, "fill": RISK_FILL, "rows": [[r[k] for k in keys] for r in rows]}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     path.write_text(QUERY_HTML.replace("/*DATA*/null", blob), "utf-8")
@@ -1179,8 +1219,14 @@ aside input[type=search]{width:100%;margin:8px 0}
 .note{color:var(--sub);font-size:14px;margin:12px 0 0}
 .empty{padding:40px 16px;background:var(--soft);border-radius:8px;text-align:center}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#banks{grid-template-columns:repeat(4,minmax(0,1fr))}#funds{max-height:44vh}.w{padding-inline:14px}#t{min-width:620px}}
+.x{all:unset;cursor:pointer;display:block;padding-left:1.1em}.x::before{content:"▸";display:inline-block;width:1.1em;margin-left:-1.1em;color:#777}.x[aria-expanded=true]::before{content:"▾"}
+.x:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+#out tr.d>td{border:1px solid #333;background:#f7f7f7;padding:10px 12px}#out tr.d p{margin:0 0 8px;font-size:14px;color:#333}
+.dv{max-height:340px;overflow:auto;border:1px solid var(--line);background:#fff}.dv table{width:100%;border-collapse:collapse;font-size:14px}
+.dv th{position:sticky;top:0;background:#333;color:#fff;padding:5px 8px;white-space:nowrap}.dv td{padding:4px 8px;text-align:center;border-top:1px solid #e3e3e3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hd{text-align:right}.hd p{margin:0}@media(max-width:860px){.hd{text-align:left}}
 </style></head><body>
-<header><div class="w"><h1>貝萊德境外基金通路查詢</h1><p id="asof"></p></div></header>
+<header><div class="w"><h1>貝萊德境外基金通路查詢</h1><div class="hd"><p id="asof"></p><p id="cnt" hidden></p></div></div></header>
 <div class="w">
 <div id="banks" role="group" aria-label="選擇通路"></div>
 <div class="f"><div id="fee" role="group" aria-label="收費方式"><span>收費</span></div><div id="asset" role="group" aria-label="資產類別"><span>資產類別</span></div>
@@ -1188,33 +1234,40 @@ aside input[type=search]{width:100%;margin:8px 0}
 <main><aside><details id="pick" open><summary>選擇標的 <span id="pn"></span></summary>
 <input type="search" id="q" placeholder="搜尋標的，例如：科技" aria-label="搜尋標的"><button id="clear">清除選取</button><div id="funds"></div></details></aside>
 <section><div class="bar"><h2 id="ttl"></h2><div><button id="sort" aria-pressed="false">配息率高到低</button><button id="copy">複製表格</button></div></div>
-<div class="scroll" id="out"></div><p class="note" id="note"></p><p class="note">點任一列可標黃底，再點一次取消。複製後可直接貼到 PowerPoint、Excel 或 Word。</p>
+<div class="scroll" id="out"></div><p class="note" id="note"></p><p class="note">點任一列可展開最近的配息紀錄，再點一次收合。複製表格時不含展開的內容，可直接貼到 PowerPoint、Excel 或 Word。</p>
 <p class="note">基金配息率不代表基金報酬率，且過去配息率不代表未來配息率；基金淨值可能因市場因素而上下波動。下單前請以各銀行公告為準。</p>
-<p class="note">本網頁為個人整理的公開資料，非貝萊德或各銀行的官方網站，不構成投資建議。<a href="fund-query.xlsx">下載 Excel 查詢檔</a></p></section></main></div>
+<p class="note">本網頁為個人整理的公開資料，非貝萊德或各銀行的官方網站，不構成投資建議。<a href="fund-query.xlsx">下載 Excel 查詢檔</a></p>
+<p class="note" id="cntn" hidden>線上人數為最近約 2 分半內開著本頁的瀏覽器數，累計為不重複的瀏覽器數；只記錄隨機編號與時間，不記錄姓名或 IP。</p></section></main></div>
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),KEY='brfund1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const R=D.rows.map(([bank,asset,fund,cls,cur,fee,name,rate,risk,code,date,miss])=>({bank,asset,fund,cls,cur,fee,name,rate,risk,code,date,miss}));
-let S={bank:D.banks[0][0],fee:'後收',asset:'全部',cur:'全部',sort:false,pick:{},hl:{}};
+const R=D.rows.map(([bank,asset,fund,cls,cur,fee,name,rate,risk,code,date,miss,mdj])=>({bank,asset,fund,cls,cur,fee,name,rate,risk,code,date,miss,mdj}));
+let S={bank:D.banks[0][0],fee:'後收',asset:'全部',cur:'全部',sort:false,pick:{}};const OPEN=new Set();let plain=false;
+const key=r=>r.bank+r.code;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&D.banks.some(b=>b[0]===o.bank))S={...S,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const toggle=(m,v)=>{const a=m[S.bank]||[];m[S.bank]=a.includes(v)?a.filter(x=>x!==v):[...a,v]};
 const btns=(id,vals,key)=>{$(id).querySelectorAll('button').forEach(b=>b.remove());for(const [v,l] of vals){const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{S[key]=v;draw()};$(id).append(b)}};
-const base=()=>R.filter(r=>r.bank===S.bank&&(S.fee==='全部'||r.fee===S.fee)&&(S.asset==='全部'||r.asset===S.asset)&&(S.cur==='全部'||r.cur===S.cur));
+const base=()=>byFund(R.filter(r=>r.bank===S.bank&&(S.fee==='全部'||r.fee===S.fee)&&(S.asset==='全部'||r.asset===S.asset)&&(S.cur==='全部'||r.cur===S.cur)));
+// 收費選「全部」：同標的排一起，標的內後收在前，其餘維持風險低→高、級別小→大（sort 為穩定排序）
+const byFund=rows=>{if(S.fee!=='全部')return rows;const o=D.order[S.bank],t=Object.keys(D.theme[S.bank]),f=r=>r.fee==='後收'?0:1;return rows.sort((a,b)=>t.indexOf(a.asset)-t.indexOf(b.asset)||o.indexOf(a.fund)-o.indexOf(b.fund)||f(a)-f(b))};
 function funds(){const rows=base(),q=$('q').value.trim().toLowerCase(),pick=S.pick[S.bank]||[],m=new Map();
  for(const r of rows){if(q&&!r.fund.toLowerCase().includes(q))continue;const k=r.asset;if(!m.has(k))m.set(k,new Map());m.get(k).set(r.fund,(m.get(k).get(r.fund)||0)+1)}
  $('funds').innerHTML=[...m].map(([a,f])=>`<h3>${esc(a)}</h3>`+[...f].map(([n,c])=>`<label><input type="checkbox" value="${esc(n)}"${pick.includes(n)?' checked':''}>${esc(n)}<i>${c}</i></label>`).join('')).join('')||'<p>沒有符合的標的</p>';
  $('pn').textContent=pick.length?`（已選 ${pick.length}）`:'（未選＝全部）'}
-function table(){const pick=S.pick[S.bank]||[],hl=S.hl[S.bank]||[];let rows=base().filter(r=>!pick.length||pick.includes(r.fund));
+function detail(r){const d=D.div[r.mdj],u='https://www.moneydj.com/funddj/yp/wb05.djhtm?a='+encodeURIComponent(r.mdj),a=`<a href="${u}" target="_blank" rel="noopener">MoneyDJ 配息頁</a>`;
+ if(!d||!d.length)return `<p>${r.rate==null&&!r.miss?'MoneyDJ 沒有這檔的配息紀錄（多為累積型）。':'目前沒有這檔的配息明細。'}${a}</p>`;
+ return `<p>最近 ${d.length} 筆配息（${esc(d.at(-1)[0])} 至 ${esc(d[0][0])}），${esc(r.cur)}計價。來源：${a}</p><div class="dv" tabindex="0"><table><thead><tr>${['配息基準日','除息日','發放日','每單位配息','年化配息率'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${d.map(x=>`<tr>${x.map((v,i)=>`<td>${esc(v||'-')}${i===4&&v?'%':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function table(){const pick=S.pick[S.bank]||[];let rows=base().filter(r=>!pick.length||pick.includes(r.fund));
  const th=D.theme[S.bank],order=Object.keys(th);if(S.sort)rows=[...rows].sort((a,b)=>order.indexOf(a.asset)-order.indexOf(b.asset)||(b.rate??-1)-(a.rate??-1));
  const bn=D.banks.find(b=>b[0]===S.bank)[1];$('ttl').textContent=`${bn}　${rows.length} 檔`;
  if(!rows.length){$('out').innerHTML='<p class="empty">目前條件下沒有基金。請改收費、資產類別或幣別，或按「清除選取」。</p>';return}
  const c='border:1px solid #333;padding:5px 8px;font-weight:bold;font-size:15px;',h=c+'background:#000000;color:#ffffff;text-align:center;white-space:nowrap;';
  const sub={後收:' (皆為後收級別)',前收:' (皆為前收級別)'}[S.fee]||'',rl=['國泰','中信'].includes(S.bank)?'風險屬性':'風險等級';
  let s=`<table id="t"><thead><tr>${['資產類別','基金名稱'+sub,'年化配息率',rl,'下單代碼'].map(x=>`<th style="${h}">${x}</th>`).join('')}</tr></thead><tbody>`,prev='';
- for(const r of rows){const y=hl.includes(r.code)?'background:#'+D.hl+';':'background:#ffffff;',k=c+'color:#111111;text-align:center;white-space:nowrap;';
-  s+=`<tr data-c="${esc(r.code)}">`;if(r.asset!==prev){s+=`<td rowspan="${rows.filter(x=>x.asset===r.asset).length}" style="${c}background:#${th[r.asset][0]};color:#${th[r.asset][1]};text-align:center;white-space:nowrap">${esc(r.asset)}</td>`;prev=r.asset}
-  s+=`<td style="${c}color:#111111;${y}">${esc(r.name)}</td><td style="${k}${y}">${r.miss?'未抓到':r.rate==null?'-':r.rate.toFixed(2)+'%'}</td><td style="${k}background:#${D.fill[D.level[r.risk]]||'ffffff'}">${esc(r.risk)}</td><td style="${k}background:#ffffff">${esc(r.code)}</td></tr>`}
+ for(const r of rows){const o=!plain&&OPEN.has(key(r)),y='background:#ffffff;',k=c+'color:#111111;text-align:center;white-space:nowrap;';
+  s+=`<tr data-c="${esc(r.code)}">`;if(r.asset!==prev){s+=`<td rowspan="${rows.filter(x=>x.asset===r.asset).reduce((n,x)=>n+1+(!plain&&OPEN.has(key(x))),0)}" style="${c}background:#${th[r.asset][0]};color:#${th[r.asset][1]};text-align:center;white-space:nowrap">${esc(r.asset)}</td>`;prev=r.asset}
+  s+=`<td style="${c}color:#111111;${y}">${plain?esc(r.name):`<button class="x" aria-expanded="${o}">${esc(r.name)}</button>`}</td><td style="${k}${y}">${r.miss?'未抓到':r.rate==null?'-':r.rate.toFixed(2)+'%'}</td><td style="${k}background:#${D.fill[D.level[r.risk]]||'ffffff'}">${esc(r.risk)}</td><td style="${k}background:#ffffff">${esc(r.code)}</td></tr>`;if(o)s+=`<tr class="d"><td colspan="4">${detail(r)}</td></tr>`}
  $('out').innerHTML=s+'</tbody></table>';
  const ds=[...new Set(rows.filter(r=>r.date).map(r=>r.date))].sort();
  $('note').textContent=`資料來源：MoneyDJ、${bn}網站。`+(ds.length?`配息基準日 ${ds.length>1?ds[0]+' 至 '+ds.at(-1):ds[0]}。`:'')+(S.bank==='中信'&&D.meta.ctbc?`中信上架清單與風險屬性為 ${D.meta.ctbc} 的版本。`:'')+(D.meta.bank&&D.meta.bank[S.bank]?`${bn}資料抓取日 ${D.meta.bank[S.bank]}。`:'')+(D.meta.stale&&D.meta.stale.includes(S.bank)?'（最近一次更新未取得此通路，沿用上次成功的資料）':'')}
@@ -1223,11 +1276,14 @@ $('cur').innerHTML=['全部',...D.curs].map(c=>`<option>${c}</option>`).join('')
 $('cur').onchange=e=>{S.cur=e.target.value;draw()};$('q').oninput=funds;$('sort').onclick=()=>{S.sort=!S.sort;draw()};
 $('clear').onclick=()=>{S.pick[S.bank]=[];$('q').value='';draw()};
 $('funds').onchange=e=>{toggle(S.pick,e.target.value);const n=(S.pick[S.bank]||[]).length;$('pn').textContent=n?`（已選 ${n}）`:'（未選＝全部）';table();save()};
-$('out').onclick=e=>{const t=e.target.closest('tr[data-c]');if(t&&!String(getSelection())){toggle(S.hl,t.dataset.c);table();save()}};
-$('copy').onclick=()=>{const t=$('t');if(!t)return;const s=getSelection(),r=document.createRange();r.selectNode(t);s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(e){}s.removeAllRanges();$('copy').textContent=ok?'已複製':'請改用選取後複製';setTimeout(()=>$('copy').textContent='複製表格',1800)};
+$('out').onclick=e=>{const t=e.target.closest('tr[data-c]');if(t&&!String(getSelection())){const k=S.bank+t.dataset.c;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);table();if(e.target.closest('.x'))$('out').querySelector(`tr[data-c="${CSS.escape(t.dataset.c)}"] .x`)?.focus({preventScroll:true})}};
+$('copy').onclick=()=>{if(!$('t'))return;plain=true;table();const t=$('t');const s=getSelection(),r=document.createRange();r.selectNode(t);s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(e){}s.removeAllRanges();plain=false;table();$('copy').textContent=ok?'已複製':'請改用選取後複製';setTimeout(()=>$('copy').textContent='複製表格',1800)};
 $('asof').textContent=`資料更新 ${D.meta.run}，最新配息基準日 ${D.meta.div}`;
 if(innerWidth<861)$('pick').open=false;
-draw()}
+draw();
+if(D.counter){let id;try{id=localStorage.getItem('brfund-id');if(!/^[0-9a-f]{32}$/.test(id||'')){id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('brfund-id',id)}}catch(e){id=''}
+ let t0=0;const beat=async()=>{if(document.hidden||!id||Date.now()-t0<55000)return;t0=Date.now();try{const r=await fetch(D.counter,{method:'POST',body:id});if(!r.ok)throw 0;const j=await r.json();$('cnt').textContent=`目前線上 ${j.online} 人・累計 ${j.total} 人`;$('cnt').hidden=$('cntn').hidden=false}catch(e){$('cnt').hidden=$('cntn').hidden=true}};
+ beat();setInterval(beat,60000);document.addEventListener('visibilitychange',beat)}}
 </script></body></html>'''
 
 
@@ -1331,12 +1387,12 @@ def main(argv: list[str] | None = None) -> None:
     page = out / "基金查詢網頁.html"
     try:
         q_rows, q_meta = load_query(xlsx)
-        write_query_html(q_rows, q_meta, page)
+        write_query_html(q_rows, q_meta, page, load_history(xlsx))
         add_query_sheets(q_rows, q_meta, xlsx)
     except Exception as e:  # noqa: BLE001  查詢頁失敗不影響整合表
         log("查詢", f"查詢頁產生失敗（整合表不受影響）：{e!r}")
     if divs:
-        write_csv(out / "raw" / "moneydj_dividend.csv", list(divs.values()))
+        write_csv(out / "raw" / "moneydj_dividend.csv", [{k: v for k, v in d.items() if k != "紀錄"} for d in divs.values()])
     for k, rows in bank_rows.items():
         write_csv(out / "raw" / f"{k}.csv", rows)
     write_csv(out / "raw" / "moneydj_master.csv", list(master.values()))

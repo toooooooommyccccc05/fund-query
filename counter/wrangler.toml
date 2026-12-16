@@ -1,0 +1,12 @@
+name = "fund-counter"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SITE_ORIGIN = "https://toooooooommyccccc05.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fund-counter"
+database_id = "522c9e94-57b9-49e8-a561-f83378a364d5"
