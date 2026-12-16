@@ -285,16 +285,20 @@ DETAIL_FIELDS = ("基金名稱", "基金英文名稱", "成立日期", "計價�
 
 
 def moneydj_detail(http: Http, base: str, a: str) -> dict:
-    """MoneyDJ 明細頁（境外 wb01、境內 AC 開頭 wr01）：th 的下一個 td。"""
+    """MoneyDJ 明細頁（境外 wb01、境內 AC 開頭 wr01）：th 的下一個 td。
+    網站偶爾回傳不完整的頁面（缺風險等級），缺的話不用快取重抓，最多兩次。"""
     page = "wr/wr01" if a.upper().startswith("AC") else "wb/wb01"
-    soup = soup_of(big5(http.fetch(f"{base}/w/{page}.djhtm?a={a}")))
     out = {}
-    for th in soup.find_all("th"):
-        k = th.get_text(strip=True)
-        if k in DETAIL_FIELDS and k not in out:
-            td = th.find_next_sibling("td")
-            if td:
-                out[k] = td.get_text(" ", strip=True)
+    for attempt in range(3):
+        soup = soup_of(big5(http.fetch(f"{base}/w/{page}.djhtm?a={a}", cache=attempt == 0)))
+        for th in soup.find_all("th"):
+            k = th.get_text(strip=True)
+            if k in DETAIL_FIELDS and not out.get(k):
+                td = th.find_next_sibling("td")
+                if td:
+                    out[k] = td.get_text(" ", strip=True)
+        if out.get("風險報酬等級"):
+            break
     return out
 
 
@@ -1225,6 +1229,7 @@ aside input[type=search]{width:100%;margin:8px 0}
 .dv{max-height:340px;overflow:auto;border:1px solid var(--line);background:#fff}.dv table{width:100%;border-collapse:collapse;font-size:14px}
 .dv th{position:sticky;top:0;background:#333;color:#fff;padding:5px 8px;white-space:nowrap}.dv td{padding:4px 8px;text-align:center;border-top:1px solid #e3e3e3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hd{text-align:right}.hd p{margin:0}@media(max-width:860px){.hd{text-align:left}}
+.btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:6px 14px;color:var(--ink);text-decoration:none;white-space:nowrap}.btn:hover{background:var(--soft)}.btn:focus-visible{outline:3px solid var(--on);outline-offset:2px}
 </style></head><body>
 <header><div class="w"><h1>貝萊德境外基金通路查詢</h1><div class="hd"><p id="asof"></p><p id="cnt" hidden></p></div></div></header>
 <div class="w">
@@ -1233,10 +1238,10 @@ aside input[type=search]{width:100%;margin:8px 0}
 <div><span><label for="cur">幣別</label></span><select id="cur"></select></div></div>
 <main><aside><details id="pick" open><summary>選擇標的 <span id="pn"></span></summary>
 <input type="search" id="q" placeholder="搜尋標的，例如：科技" aria-label="搜尋標的"><button id="clear">清除選取</button><div id="funds"></div></details></aside>
-<section><div class="bar"><h2 id="ttl"></h2><div><button id="sort" aria-pressed="false">配息率高到低</button><button id="copy">複製表格</button></div></div>
+<section><div class="bar"><h2 id="ttl"></h2><div><button id="sort" aria-pressed="false">配息率高到低</button><button id="copy">複製表格</button><a class="btn" href="fund-query.xlsx" download>下載 Excel</a></div></div>
 <div class="scroll" id="out"></div><p class="note" id="note"></p><p class="note">點任一列可展開最近的配息紀錄，再點一次收合。複製表格時不含展開的內容，可直接貼到 PowerPoint、Excel 或 Word。</p>
 <p class="note">基金配息率不代表基金報酬率，且過去配息率不代表未來配息率；基金淨值可能因市場因素而上下波動。下單前請以各銀行公告為準。</p>
-<p class="note">本網頁為個人整理的公開資料，非貝萊德或各銀行的官方網站，不構成投資建議。<a href="fund-query.xlsx">下載 Excel 查詢檔</a></p>
+<p class="note">本網頁為個人整理的公開資料，非貝萊德或各銀行的官方網站，不構成投資建議。</p>
 <p class="note" id="cntn" hidden>線上人數為最近約 2 分半內開著本頁的瀏覽器數，累計為不重複的瀏覽器數；只記錄隨機編號與時間，不記錄姓名或 IP。</p></section></main></div>
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),KEY='brfund1';
