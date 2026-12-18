@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-貝萊德境外基金 × 7 家銀行：爬蟲 + 通路查詢（單一程式碼版）
+貝萊德境外基金 × 12 家通路（7 家銀行＋凱基、永豐金、群益、元大、富邦證券）：爬蟲 + 通路查詢（單一程式碼版）
 
-一列 = 一檔基金（MoneyDJ 代號為主鍵），彙整 彰銀 / 國泰 / 台新 / 北富 / 元大 / 玉山 / 中信
+一列 = 一檔基金（MoneyDJ 代號為主鍵），彙整 彰銀 / 國泰 / 台新 / 北富 / 元大 / 玉山 / 中信 / 凱基證券 / 永豐金證券 / 群益證券 / 元大證券 / 富邦證券
 的銀行代號、風險等級與 MoneyDJ 年化配息率。
 
 產出（output 資料夾）：
@@ -46,7 +46,7 @@ from urllib.parse import quote, urlparse
 
 VERSION = "3.0 (2026-12-15)"
 
-BANK_KEYS = ["chb", "cathay", "taishin", "fubon", "yuanta", "esun", "ctbc"]
+BANK_KEYS = ["chb", "cathay", "taishin", "fubon", "yuanta", "esun", "ctbc", "kgi", "sino", "capital", "yuantasec", "fbs"]
 # (key, 簡稱, 工作表名, 代號欄, 風險欄, 整合表風險欄名, 抓取範圍說明)
 BANKS = [
     ("chb", "彰銀", "彰化銀行", "彰銀代號", "風險等級", "彰銀風險等級", "彰銀有上架的貝萊德基金"),
@@ -56,6 +56,13 @@ BANKS = [
     ("yuanta", "元大", "元大", "元大代號", "風險等級", "元大風險等級", "基金公司 國外-貝萊德投信"),
     ("esun", "玉山", "玉山", "玉山代號", "風險報酬等級(本行)", "玉山風險報酬等級(本行)", "基金公司 貝萊德投信（前收＋後收）"),
     ("ctbc", "中信", "中國信託", "中信代號", "風險屬性", "中信風險屬性", "基金系列 貝萊德投信（境外系列）（不篩配息）"),
+    ("kgi", "凱基", "凱基證券", "凱基代號", "風險等級", "凱基風險等級", "基金公司 國外＋國內-貝萊德投信（凱基有上架者；境內全部幣別）"),
+    ("sino", "永豐", "永豐金證券", "永豐代號", "風險等級", "永豐風險等級",
+     "基金公司 國外＋國內-貝萊德投信（境外只取外幣申購代號；境內全部幣別）"),
+    ("capital", "群益", "群益證券", "群益代號", "風險等級", "群益風險等級", "境外基金搜尋，名稱含「貝萊德」"),
+    ("yuantasec", "元大證", "元大證券", "元大證代號", "風險等級", "元大證風險等級",
+     "基金公司 貝萊德投信＋貝萊德(境外基金)＋(境外基金)-B；網站無 MoneyDJ 代號，以名稱＋級別＋幣別＋淨值日期＋淨值比對"),
+    ("fbs", "富邦證", "富邦證券", "富邦證代號", "風險等級", "富邦證風險等級", "境外基金搜尋，名稱含「貝萊德」且有富邦代號（FM 開頭）"),
 ]
 CHANNEL_MARKERS = ("樂退GO",)  # 同級別的特殊銷售通路代號：同一銀行重複時改用一般版
 WARNING_WORDS = ("本金", "配息來源", "非投資等級", "高風險", "本基金", "警語")
@@ -297,6 +304,12 @@ def moneydj_detail(http: Http, base: str, a: str) -> dict:
                 td = th.find_next_sibling("td")
                 if td:
                     out[k] = td.get_text(" ", strip=True)
+        for lab in soup.find_all("td"):  # 永豐、群益等舊版型：標題也是 td
+            k = lab.get_text(strip=True)
+            if k in DETAIL_FIELDS and not out.get(k):
+                td = lab.find_next_sibling("td")
+                if td:
+                    out[k] = td.get_text(" ", strip=True)
         if out.get("風險報酬等級"):
             break
     return out
@@ -357,6 +370,7 @@ def run_master_and_chb(http: Http) -> tuple[list[dict], list[dict]]:
             "境內外": "境內" if code.startswith("AC") else "境外",
             "中文名稱(原始)": d.get("基金名稱") or strip_tags(x["V3"]),
             "主檔來源": "彰銀SearchJSON",
+            "淨值日期": x.get("V1", ""), "淨值": x.get("V18", ""),
         })
         if x["V29"] not in ("", "N/A"):
             chb.append({
@@ -371,15 +385,15 @@ def run_master_and_chb(http: Http) -> tuple[list[dict], list[dict]]:
 
 def extend_master(http: Http, master: dict[str, dict], codes: set[str]) -> None:
     """銀行對到、但彰銀 SearchJSON 沒有的代號：直接抓 wb01 補進主檔。"""
-    for code in sorted(c for c in codes if c and c not in master and not c.startswith("AC")):
+    for code in sorted(c for c in codes if c and c not in master):
         d = moneydj_detail(http, CHB_BASE, code)
         if not d.get("基金名稱"):
             continue
         master[code] = {
             "MoneyDJ代號": code, "中文名稱": clean_cn_name(d["基金名稱"]),
             "英文名稱": d.get("基金英文名稱", ""), "成立日期": d.get("成立日期", ""),
-            "計價幣別": d.get("計價幣別", ""), "境內外": "境外",
-            "中文名稱(原始)": d["基金名稱"], "主檔來源": "補抓wb01",
+            "計價幣別": d.get("計價幣別", ""), "境內外": "境內" if code.startswith("AC") else "境外",
+            "中文名稱(原始)": d["基金名稱"], "主檔來源": "補抓wb01/wr01",
         }
         log("主檔", f"補進 {code} {master[code]['中文名稱']}")
 
@@ -387,6 +401,11 @@ def extend_master(http: Http, master: dict[str, dict], codes: set[str]) -> None:
 # ====================================================================== MoneyDJ 配息
 
 MONEYDJ_DIV = "https://www.moneydj.com/funddj/yp/wb05.djhtm?a={}"
+MONEYDJ_DIV_TW = "https://www.moneydj.com/funddj/yp/funddividend.djhtm?a={}"  # 境內（AC 開頭）
+
+
+def div_url(code: str) -> str:
+    return (MONEYDJ_DIV_TW if str(code).upper().startswith("AC") else MONEYDJ_DIV).format(code)
 HIST_KEEP = ("配息基準日", "除息日", "發放日", "每單位分配金額", "年化配息率%")  # 網頁展開的欄位
 DIV_KEEP = ("配息基準日", "除息日", "發放日", "狀態", "每單位分配金額", "年化配息率%", "幣別", "備註")
 
@@ -397,7 +416,7 @@ def _date_key(s: str) -> tuple:
 
 def moneydj_dividend(http: Http, code: str) -> dict:
     """MoneyDJ 配息紀錄頁 wb05：取「配息基準日」最新的一筆。"""
-    url = MONEYDJ_DIV.format(code)
+    url = div_url(code)
     out = {"MoneyDJ代號": code, "網址": url}
     soup = soup_of(big5(http.fetch(url)))
     table = next((t for t in soup.find_all("table") if "配息基準日" in t.get_text()), None)
@@ -405,7 +424,7 @@ def moneydj_dividend(http: Http, code: str) -> dict:
         out["說明"] = "頁面找不到配息表"
         return out
     rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])] for tr in table.find_all("tr")]
-    header = rows[0]
+    header = [h.replace("(%)", "%") for h in rows[0]]  # 境內頁為「年化配息率(%)」
     data = [dict(zip(header, r)) for r in rows[1:]
             if len(r) == len(header) and re.match(r"\d{4}/\d{1,2}/\d{1,2}", r[0])]
     if not data:
@@ -425,10 +444,10 @@ def run_dividends(http: Http, codes) -> dict[str, dict]:
         try:
             res[c] = moneydj_dividend(http, c)
         except RateLimited:
-            res[c] = {"MoneyDJ代號": c, "網址": MONEYDJ_DIV.format(c), "未抓到": True,
+            res[c] = {"MoneyDJ代號": c, "網址": div_url(c), "未抓到": True,
                       "說明": "MoneyDJ 限流未抓到；稍後重跑可補（已抓到的會用快取）"}
         except RuntimeError as e:
-            res[c] = {"MoneyDJ代號": c, "網址": MONEYDJ_DIV.format(c), "未抓到": True,
+            res[c] = {"MoneyDJ代號": c, "網址": div_url(c), "未抓到": True,
                       "說明": f"抓取失敗：{e}"[:200]}
         if i % 100 == 0:
             log("配息", f"{i}/{len(codes)}")
@@ -765,8 +784,228 @@ def run_ctbc(http: Http, ctbc_json: str | None, live: bool, auto_install: bool) 
                      "清單來源": source})
     return rows
 
+# ====================================================================== 8. 凱基證券
+
+KGI_BASE = "https://kgiweb.moneydj.com"
+KGI_SEARCH = KGI_BASE + "/w/query/result/djjson/kgiwebSearchJSON.djjson?m=0&B={}"  # 2-47 國外／1-BFZBRA 國內 貝萊德投信
+
+
+def run_kgi(http: Http) -> list[dict]:
+    """凱基基金查詢（MoneyDJ 代管）。V29 = 凱基代號（名稱最前面括號內的代碼 + @WM），N/A 表示凱基沒有上架；
+    V40 = 「MoneyDJ代號-凱基代號」。另讀明細頁「財務報告書」連結內的 MoneyDJ 代號核對，不一致就放進待人工確認。
+    境外、境內（全部幣別）都取。"""
+    rows = []
+    for comp in ("2-47", "1-BFZBRA"):
+        for x in json.loads(big5(http.fetch(KGI_SEARCH.format(comp), cache=False)))["ResultSet"]["Result"]:
+            if x.get("V29") in ("", "N/A", None) or "貝萊德" not in x.get("V3", ""):
+                continue
+            d = moneydj_detail(http, KGI_BASE, x["V40"])
+            code, note, rep = report_code_check(http, KGI_BASE, x["V40"])
+            rows.append({"凱基代號": x["V29"].split("@")[0], "名稱": clean_cn_name(re.sub(r"^\([A-Za-z0-9]+\)", "", x["V3"])),
+                         "風險等級": d.get("風險報酬等級", ""), "MoneyDJ代號": "" if note else code, "對應備註": note,
+                         "英文名稱": d.get("基金英文名稱", ""), "幣別": x.get("V26", ""), "財務報告書代號": "、".join(rep),
+                         "境內外": "境內" if code.startswith("AC") else "境外"})
+    return rows
+
+# ====================================================================== 9. 永豐金證券
+
+SINO_BASE = "https://fundchannelnew2.sinotrade.com.tw"
+SINO_SEARCH = SINO_BASE + "/w/djjson/5510SearchJSON.djjson?B={}"  # 2-47 = 國外-貝萊德投信；1-BFZBRA = 國內-貝萊德投信
+
+
+def report_code_check(http: Http, base: str, v40: str) -> tuple[str, str, list[str]]:
+    """明細頁「財務報告書」連結（fundreport.moneydj.com …?A=MoneyDJ代號）與清單代號核對；不跟著跳轉。"""
+    code = v40.split("-")[0].upper()
+    page = big5(http.fetch(f"{base}/w/{'wr/wr01' if code.startswith('AC') else 'wb/wb01'}.djhtm?a={v40}"))
+    rep = sorted(set(re.findall(r"fundreport\.moneydj\.com/Get(?:TW)?FundInfo1\.asp\?A=([A-Za-z0-9]+)&(?:amp;)?b=2", page)))
+    note = "" if rep == [code] else f"財務報告書連結代號 {rep or '無'} 與清單 {code} 不一致"
+    return code, note, rep
+
+
+def run_sino(http: Http) -> list[dict]:
+    """永豐金證券基金總覽（MoneyDJ 代管）。V29 = 永豐代號，V40 = 「MoneyDJ代號-永豐代號」。
+    境外：同一檔常有「台幣申購」「外幣申購」兩個代號，只取外幣申購（沒有純外幣時才取「外台幣申購」；
+    仍有多個時，去掉 T 結尾＝台幣代號；還是多個就交給整合列入待人工確認）。境內：全部幣別都取。"""
+    rows = []
+    for comp in ("2-47", "1-BFZBRA"):
+        items = [x for x in json.loads(big5(http.fetch(SINO_SEARCH.format(comp), cache=False)))["ResultSet"]["Result"]
+                 if x.get("V29") not in ("", "N/A", None) and "貝萊德" in x.get("V3", "")]
+        if comp == "2-47":
+            by = defaultdict(list)
+            for x in items:
+                by[x["V40"].split("-")[0].upper()].append(x)
+            items = []
+            for xs in by.values():
+                pick = [x for x in xs if "/外幣申購" in x["V3"]] or [x for x in xs if "外台幣申購" in x["V3"]]
+                if len(pick) > 1:
+                    pick = [x for x in pick if not x["V29"].upper().endswith("T")] or pick
+                items += pick
+        for x in items:
+            d = moneydj_detail(http, SINO_BASE, x["V40"])
+            code, note, rep = report_code_check(http, SINO_BASE, x["V40"])
+            rows.append({"永豐代號": x["V29"], "名稱": clean_cn_name(x["V3"]),
+                         "風險等級": d.get("風險報酬等級", ""), "MoneyDJ代號": "" if note else code, "對應備註": note,
+                         "英文名稱": d.get("基金英文名稱", ""), "幣別": x.get("V26", ""), "財務報告書代號": "、".join(rep),
+                         "境內外": "境內" if code.startswith("AC") else "境外"})
+    return rows
+
+# ====================================================================== 10. 群益證券
+
+CAPITAL_BASE = "https://wwwfund.capital.com.tw"
+CAPITAL_LIST = (CAPITAL_BASE + "/w/wd/wd02List.djhtm?a=0&b=0&c=0&d=0&e=&h=0~0&i=0~0&j=0~0&k=0~0&L=0~0"
+                "&m=0&n=0&o=0~0&p=0&q=D&fx=0")  # 境外基金進階搜尋，全部列出（一頁）再挑名稱含「貝萊德」
+
+
+def run_capital(http: Http) -> list[dict]:
+    """群益境外基金搜尋（MoneyDJ 代管）。連結 /w/wb/wb01_{MoneyDJ代號}-{群益代號}.djhtm；
+    群益代號 = 名稱最前面的英文代碼。另以明細頁「財務報告書」連結核對 MoneyDJ 代號。"""
+    page = big5(http.fetch(CAPITAL_LIST, cache=False))
+    rows = []
+    for mdj, code, name in re.findall(r'href="/w/wb/wb01_([A-Za-z0-9]+)-([^".]+)\.djhtm"[^>]*>([^<]*)</a>', page):
+        if "貝萊德" not in name:
+            continue
+        v40 = f"{mdj}-{code}"
+        d = moneydj_detail(http, CAPITAL_BASE, v40)
+        c, note, rep = report_code_check(http, CAPITAL_BASE, v40)
+        rows.append({"群益代號": code, "名稱": clean_cn_name(re.sub(r"^[A-Za-z0-9]+\s+", "", html.unescape(name))),
+                     "風險等級": d.get("風險報酬等級", ""), "MoneyDJ代號": "" if note else c, "對應備註": note,
+                     "英文名稱": d.get("基金英文名稱", ""), "幣別": d.get("計價幣別", ""), "財務報告書代號": "、".join(rep)})
+    return rows
+
+# ====================================================================== 11. 元大證券
+
+YSEC_BASE = "https://wealth.yuanta.com.tw/WMECPortal/Wealth/FundCenter"
+YSEC_COMPANIES = ("貝萊德投信", "貝萊德(境外基金)", "貝萊德(境外基金)-B")
+
+
+def run_yuantasec(auto_install: bool) -> list[dict]:
+    """元大證券財富管理基金搜尋（資料來源 Lipper，網站沒有 MoneyDJ 代號）。
+    查詢表單帶 token，用 Playwright 開頁面操作、一次一頁依序抓。MoneyDJ 代號之後由 match_by_name 以
+    「基金＋級別＋幣別＋避險」與 MoneyDJ 主檔比對、淨值日期＋淨值核對，唯一且一致才填入，否則待人工確認。"""
+    from playwright.sync_api import sync_playwright
+    rows = []
+    with sync_playwright() as pw:
+        browser = launch_chromium(pw, auto_install)
+        page = browser.new_page()
+        page.goto(YSEC_BASE + "/FundList_Query", wait_until="domcontentloaded", timeout=90000)
+        page.wait_for_selector("#Qform", timeout=60000)
+        page.evaluate("""cs => { document.querySelector('input[name=Keyword]').value='';
+            document.querySelectorAll('.ywm_m_cell').forEach(e => { if (cs.includes(e.dataset.val)) e.click(); });
+            SetSearchVal(); }""", list(YSEC_COMPANIES))
+        if page.input_value("#Q_FundCompany") != ",".join(YSEC_COMPANIES):
+            raise RuntimeError(f"基金公司條件設定失敗：{page.input_value('#Q_FundCompany')}")
+        with page.expect_navigation(timeout=90000):
+            page.evaluate("document.querySelector('#Qform').submit()")
+        items, n = {}, 1
+        while True:
+            links = page.eval_on_selector_all('a[href*="FundPage/"]',
+                                              "as => as.map(a => [a.getAttribute('href'), a.textContent.trim()])")
+            new = [(h.rsplit("/", 1)[-1], t) for h, t in links if t and h.rsplit("/", 1)[-1] not in items]
+            if not new:
+                break
+            items.update(new)
+            n += 1
+            time.sleep(0.4)
+            page.goto(f"{YSEC_BASE}/FundList_Query?page={n}&SortCol=FUNDSTD1Y&SortWay=ys_bottom&from=ChangePage",
+                      wait_until="domcontentloaded", timeout=90000)
+        log("元大證", f"清單 {len(items)} 檔，逐頁讀明細")
+        for i, (lid, name) in enumerate(items.items(), 1):
+            time.sleep(0.4)
+            page.goto(f"{YSEC_BASE}/FundPage/{lid}", wait_until="domcontentloaded", timeout=90000)
+            body = nfkc(page.inner_text("body"))
+            nav = re.search(r"\n\s*([\d,]+\.?\d*)\s*[A-Z]{3}\s*\n\s*(\d{4}/\d{1,2}/\d{1,2})", body)
+
+            def field(k):
+                m = re.search(k + r"\s*([^\n]+)", body)
+                return m.group(1).strip() if m else ""
+            code = re.search(r"\b(WMF\d+|[A-Z]{2,4}\d{4,})\b", body)
+            risk = re.search(r"RR\s*(\d)", field("風險屬性"))
+            rows.append({"元大證代號": code.group(1) if code else "", "名稱": clean_cn_name(name), "Lipper頁碼": lid,
+                         "風險等級": f"RR{risk.group(1)}" if risk else field("風險屬性"),
+                         "成立日期": field("成立日期"), "幣別": field("計價幣別"), "基金公司": field("基金公司"),
+                         "淨值": nav.group(1).replace(",", "") if nav else "", "淨值日期": nav.group(2) if nav else "",
+                         "MoneyDJ代號": "", "對應備註": ""})
+            if i % 20 == 0:
+                log("元大證", f"{i}/{len(items)}")
+        browser.close()
+    return rows
+
+
+def _name_key(name: str, cur: str = ""):
+    s = re.sub(r"\s+", "", nfkc(name))
+    s = re.sub(r"\((後收型|穩定配息|總報酬穩定配息|強化穩定配息)\)", "", s).replace("證券投資信託基金", "基金")
+    try:
+        if re.search(r"-[A-Z]?(累積|月配)?類型|寶利", s):
+            p = parse_domestic(s, cur)
+            return ("境內", p["fund"], p["letter"], p["kind"], p["cur"])
+        p = parse_name(s)
+        return ("境外", p["fund"], p["letter"], p["num"], p["cur"], p["hedge"])
+    except ValueError:
+        return None
+
+
+def _same_nav(a: str, b: str) -> bool:
+    """淨值相同：依位數較少的一方四捨五入後比較（元大證 2 位、MoneyDJ 可能 4 位）。"""
+    try:
+        dec = min(len(x.split(".")[1]) if "." in x else 0 for x in (a, b))
+        return round(float(a), dec) == round(float(b), dec)
+    except ValueError:
+        return False
+
+
+def match_by_name(master: dict[str, dict], rows: list[dict]) -> None:
+    """沒有代號可對的通路：名稱拆成（基金, 級別, 幣別, 避險）與主檔比對，唯一一檔、且淨值日期與淨值都相同才填入。"""
+    index = defaultdict(list)
+    for code, m in master.items():
+        k = _name_key(m["中文名稱"], m.get("計價幣別", ""))
+        if k:
+            index[k].append(code)
+    day = lambda s: tuple(int(x) for x in re.findall(r"\d+", str(s or ""))[:3])
+    for r in rows:
+        k = _name_key(r["名稱"], {"新台幣": "台幣"}.get(r.get("幣別", ""), r.get("幣別", "")))
+        cands = index.get(k, []) if k else []
+        if len(cands) != 1:
+            r["對應備註"] = "名稱無法解析" if not k else ("主檔找不到同名同級別同幣別" if not cands else f"主檔多檔符合 {cands}")
+            continue
+        m = master[cands[0]]
+        mine, theirs = (r.get("淨值日期"), r.get("淨值")), (m.get("淨值日期"), m.get("淨值"))
+        if not all(mine) or not all(theirs):
+            r["對應備註"] = f"名稱對到 {cands[0]}，但缺淨值無法核對（元大證 {mine} / MoneyDJ {theirs}）"
+            continue
+        if day(mine[0]) != day(theirs[0]) or not _same_nav(str(mine[1]), str(theirs[1])):
+            r["對應備註"] = f"名稱對到 {cands[0]}，但淨值不同（元大證 {mine[0]} {mine[1]} / MoneyDJ {theirs[0]} {theirs[1]}）"
+            continue
+        r["MoneyDJ代號"] = cands[0]
+        r["對應方式"] = "名稱＋級別＋幣別＋淨值日期＋淨值"
+
+
+# ====================================================================== 12. 富邦證券
+
+FBS_BASE = "https://trustrt.fbs.com.tw"
+FBS_LIST = FBS_BASE + CAPITAL_LIST[len(CAPITAL_BASE):]  # 同樣是 MoneyDJ 境外基金進階搜尋，全部列出
+
+
+def run_fbs(http: Http) -> list[dict]:
+    """富邦證券境外基金搜尋（MoneyDJ 代管）。有上架者連結為 /w/wb/wb01_{MoneyDJ代號}-{富邦代號 FM…}.djhtm，
+    沒上架者只有 MoneyDJ 代號。另以明細頁「財務報告書」連結核對。"""
+    page = big5(http.fetch(FBS_LIST, cache=False))
+    rows = []
+    for mdj, code, name in re.findall(r'href="/w/wb/wb01_([A-Za-z0-9]+)-(FM[A-Za-z0-9]+)\.djhtm"[^>]*>([^<]*)</a>', page):
+        if "貝萊德" not in name:
+            continue
+        v40 = f"{mdj}-{code}"
+        d = moneydj_detail(http, FBS_BASE, v40)
+        c, note, rep = report_code_check(http, FBS_BASE, v40)
+        rows.append({"富邦證代號": code, "名稱": clean_cn_name(html.unescape(name)),
+                     "風險等級": d.get("風險報酬等級", ""), "MoneyDJ代號": "" if note else c, "對應備註": note,
+                     "英文名稱": d.get("基金英文名稱", ""), "幣別": d.get("計價幣別", ""), "財務報告書代號": "、".join(rep)})
+    return rows
+
 
 # ====================================================================== 整合
+
+DOMESTIC_BANKS = {"kgi", "sino", "yuantasec"}  # 這些通路的境內基金（AC 開頭）也列入整合
+
 
 def merge(master: dict[str, dict], bank_rows: dict[str, list[dict]]):
     en_index = defaultdict(list)
@@ -803,7 +1042,7 @@ def merge(master: dict[str, dict], bank_rows: dict[str, list[dict]]):
                                "候選MoneyDJ代號": "、".join(cands), "原因": reason})
                 n_unmatched += 1
                 continue
-            if mdj.startswith("AC"):
+            if mdj.startswith("AC") and key not in DOMESTIC_BANKS:
                 n_dom += 1
                 continue
             if m is None:
@@ -872,7 +1111,7 @@ def write_excel(path: Path, cols, table, review, stats, bank_rows, master, notes
     # MoneyDJ代號 連到 MoneyDJ 配息頁，方便用網址比對
     for i, r in enumerate(table, 2):
         cell = ws.cell(row=i, column=1)
-        cell.hyperlink = MONEYDJ_DIV.format(r["MoneyDJ代號"])
+        cell.hyperlink = div_url(r["MoneyDJ代號"])
         cell.style = "Hyperlink"
     if "年化配息率%" in cols:
         ci = cols.index("年化配息率%") + 1
@@ -919,7 +1158,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 
 # 通路：整合表欄位前綴 → 顯示名稱。LONG_NAME 內的通路用「總報酬穩定月配息」寫法，其餘用「月配息」
 QUERY_BANKS = {"國泰": "國泰世華", "北富": "台北富邦", "玉山": "玉山銀行", "元大": "元大銀行",
-         "台新": "台新銀行", "中信": "中國信託", "彰銀": "彰化銀行"}
+         "台新": "台新銀行", "中信": "中國信託", "彰銀": "彰化銀行", "凱基": "凱基證券", "永豐": "永豐金證券", "群益": "群益證券", "元大證": "元大證券", "富邦證": "富邦證券"}
 LONG_NAME = {"國泰"}
 
 # 資產類別與顯示順序；沒列到的新基金由 guess_asset 依名稱判斷，並在執行時提醒
@@ -931,7 +1170,7 @@ ASSETS = {
             "日本特別時機", "歐洲", "歐洲價值型", "歐洲多元增長股票", "歐洲靈活股票", "歐元市場", "英國"],
     "債券型": ["美元非投資等級債券", "環球企業債券", "環球債券機會", "美元優質債券", "環球非投資等級債券", "新興市場債券",
             "新興市場當地債券", "亞洲老虎債券", "環球政府債券", "歐元優質債券", "美國短期債券", "短期債券", "世界債券",
-            "環球債券特別時機"],
+            "環球債券特別時機", "全球通膨連結債券"],
     "平衡型": ["環球資產配置", "智慧數據收益成長", "多元收益成長", "ESG社會責任多元資產"],
     "貨幣型": ["美元儲備"],
 }
@@ -949,7 +1188,11 @@ FUND_ORDER = {
     "元大": ["全球智慧數據股票入息", "世界黃金", "世界科技", "世界礦業", "環球資產配置", "ESG社會責任多元資產",
            "環球企業債券", "美元優質債券"],
 }
-CURRENCIES = ["美元", "日圓", "南非幣", "澳幣", "歐元", "英鎊", "紐西蘭幣", "港幣"]
+CURRENCIES = ["美元", "日圓", "南非幣", "澳幣", "歐元", "英鎊", "紐西蘭幣", "港幣", "台幣", "人民幣"]
+# 境內基金（凱基、永豐）：「貝萊德○○基金-A月配類型(台幣)」；N 類型為後收
+DOMESTIC_RE = re.compile(r"^貝萊德(.+?)基金(?:-([A-Z])?(累積|月配)?類型)?\s*(?:\((台幣|新臺幣|美元|人民幣)\))?")
+DOMESTIC_ASSET = {"環球動態趨勢多元資產組合": "平衡型", "全方位資產收益組合": "平衡型",
+                  "iShares安碩0-3月美國國庫證券指數": "債券型", "寶利": "貨幣型"}
 NAME_RE = re.compile(r"^貝萊德(.+?)基金\s*(Hedged)?\s*([A-Z])(\d+)(.*)$")
 
 
@@ -966,6 +1209,18 @@ def fund_rank(bank: str, fund: str, default: int) -> int:
     return order.index(fund) if fund in order else 100 + default
 
 
+def parse_domestic(cn: str, cur: str) -> dict:
+    m = DOMESTIC_RE.match(cn)
+    if not m:
+        raise ValueError(f"無法解析境內基金名稱：{cn}")
+    fund, letter, kind, c = m.groups()
+    c = {"新臺幣": "台幣", "新台幣": "台幣"}.get(c or cur, c or cur)
+    if c not in CURRENCIES:
+        raise ValueError(f"無法判斷幣別：{cn}")
+    return {"fund": fund, "letter": letter or "", "num": 1 if kind == "月配" else 0, "cur": c, "hedge": "",
+            "status": "", "kind": kind or "", "domestic": True}
+
+
 def parse_name(cn: str) -> dict:
     m = NAME_RE.match(cn)
     if not m:
@@ -980,6 +1235,9 @@ def parse_name(cn: str) -> dict:
 
 
 def display_name(p: dict, long: bool) -> str:
+    if p.get("domestic"):
+        kind = {"月配": "月配息", "累積": "累積"}.get(p["kind"], "")
+        return f"貝萊德{p['fund']}基金（境內）{(' ' + p['letter']) if p['letter'] else ''} {p['cur']}{kind}".replace("  ", " ")
     if p["num"] == 2:
         kind = "累積"
     elif p["num"] == 11:
@@ -999,17 +1257,33 @@ def load_query(xlsx: Path) -> tuple[list[dict], dict]:
     it = wb["整合"].iter_rows(values_only=True)
     head = list(next(it))
     info = {r[0]: r[1] for r in wb["說明"].iter_rows(values_only=True) if r[0]}
+    cur_of = {}  # MoneyDJ代號 → 計價幣別（境內基金名稱沒寫幣別時用）
+    if "MoneyDJ主檔" in wb.sheetnames:
+        mh = None
+        for x in wb["MoneyDJ主檔"].iter_rows(values_only=True):
+            if mh is None:
+                mh = list(x)
+            elif "計價幣別" in mh:
+                cur_of[x[0]] = x[mh.index("計價幣別")] or ""
     rows, unknown = [], set()
     for raw in it:
         r = dict(zip(head, raw))
         try:
-            p = parse_name(r["中文名稱"])
+            if str(r["MoneyDJ代號"]).upper().startswith("AC"):
+                p = parse_domestic(r["中文名稱"], cur_of.get(r["MoneyDJ代號"], ""))
+            else:
+                p = parse_name(r["中文名稱"])
         except ValueError as e:
             log("查詢", f"略過：{e}（「整合」工作表仍有這檔）")
             continue
-        if p["fund"] not in ASSET_OF:
-            unknown.add(p["fund"])
-        asset, order = ASSET_OF.get(p["fund"], (guess_asset(p["fund"]), 900))
+        if p.get("domestic"):
+            asset, order = DOMESTIC_ASSET.get(p["fund"], guess_asset(p["fund"])), 800
+            if p["fund"] not in DOMESTIC_ASSET:
+                unknown.add(p["fund"])
+        else:
+            if p["fund"] not in ASSET_OF:
+                unknown.add(p["fund"])
+            asset, order = ASSET_OF.get(p["fund"], (guess_asset(p["fund"]), 900))
         for b in QUERY_BANKS:
             if b + "代號" not in head:
                 continue
@@ -1017,14 +1291,15 @@ def load_query(xlsx: Path) -> tuple[list[dict], dict]:
             if not r[head[i]]:
                 continue
             base = r.get("配息基準日") or ""
-            rows.append({"bank": b, "asset": asset, "fund": p["fund"], "cls": f"{p['letter']}{p['num']}",
-                         "cur": p["cur"], "fee": "前收" if p["letter"] == "A" else "後收",
+            rows.append({"bank": b, "asset": asset, "fund": p["fund"], "cls": f"{p['letter']}{p['kind']}" if p.get("domestic") else f"{p['letter']}{p['num']}",
+                         "cur": p["cur"], "fee": ("後收" if p["letter"] == "N" else "前收") if p.get("domestic") else ("前收" if p["letter"] == "A" else "後收"),
                          "name": display_name(p, b in LONG_NAME), "rate": r.get("年化配息率%"),
                          "date": "" if "未抓到" in str(base) else str(base), "miss": "未抓到" in str(base),
                          "risk": str(r[head[i + 1]] or "未提供"), "code": str(r[head[i]]), "mdj": r["MoneyDJ代號"],
                          "_k": (list(QUERY_BANKS).index(b), list(theme(b)).index(asset), RISK_LEVEL.get(str(r[head[i + 1]]), 99),
                                 str(r[head[i + 1]]), fund_rank(b, p["fund"], order), p["fund"],
-                                0 if p["letter"] != "A" else 1, p["num"], CURRENCIES.index(p["cur"]))})
+                                (1 if p["letter"] != "N" else 0) if p.get("domestic") else (0 if p["letter"] != "A" else 1),
+                                p["num"], CURRENCIES.index(p["cur"]))})
     # 排序：通路 → 資產類別 → 風險等級小到大 → 標的（FUND_ORDER）→ 後收在前 → 級別小到大 → 幣別
     rows.sort(key=lambda x: x["_k"])
     for f in sorted(unknown):
@@ -1051,7 +1326,7 @@ def load_history(xlsx: Path) -> dict[str, list[list[str]]]:
 # ---------------------------------------------------------------- 試算表
 # 配色
 RISK_LEVEL = {"P1": 0, "RR1": 1, "RR2": 1, "1": 1, "2": 1, "保守型": 2, "RR3": 2, "3": 2, "P2": 2,
-              "穩健型": 3, "RR4": 3, "4": 3, "P3": 3, "成長型": 4, "積極型": 5, "RR5": 5, "5": 5, "P4": 5, "非常積極型": 6}
+              "穩健型": 3, "RR4": 3, "4": 3, "P3": 3, "成長型": 4, "積極型": 5, "RR5": 5, "5": 5, "P4": 5, "非常積極型": 6, "RR6": 6}  # RR6：凱基證券為六級
 RISK_FILL = ["D0EBF7", "DDE2E5", "C3E4DA", "FBF0C3", "F9DDB0", "F5CBC0", "F0A08C"]  # 藍 灰 綠 米黃 淡橘 粉 橘紅
 RED, GOLD, GREEN, PINK, GREY = "F91A1B", "FFB80D", "056439", "E86A97", "5B6670"
 # 各通路的資產類別顏色；先後順序 = 表格排列順序。未設定的通路用預設
@@ -1090,21 +1365,24 @@ def add_query_sheets(rows: list[dict], meta: dict, path: Path) -> None:
     font = Font(name="Microsoft JhengHei", bold=True)
     mid = Alignment(horizontal="center", vertical="center")
 
-    heads = ["通路", "資產類別", "標的", "級別", "幣別", "收費", "基金名稱", "年化配息率", "風險等級", "下單代碼", "配息基準日", "MoneyDJ代號", "符合序號"]
+    heads = ["通路", "資產類別", "標的", "級別", "幣別", "收費", "基金名稱", "年化配息率", "風險等級", "下單代碼", "配息基準日", "MoneyDJ代號", "符合序號", "符合左側條件", "標的選單序號"]
     d.append(heads)
     last = len(rows) + 1
     for i, r in enumerate(rows, 2):
         rate = "未抓到" if r["miss"] else (r["rate"] / 100 if r["rate"] is not None else "-")
         d.append([QUERY_BANKS[r["bank"]], r["asset"], r["fund"], r["cls"], r["cur"], r["fee"], r["name"], rate, r["risk"], r["code"],
                   r["date"] or "-", r["mdj"],
-                  f'=N(M{i-1})+IF(AND(A{i}=查詢!$B$3,OR(查詢!$B$4="全部",B{i}=查詢!$B$4),OR(查詢!$B$5="全部",F{i}=查詢!$B$5),'
-                  f'OR(查詢!$B$6="全部",E{i}=查詢!$B$6),OR(COUNTA(查詢!$D$3:$D$8)=0,COUNTIF(查詢!$D$3:$D$8,C{i})>0)),1,0)'])
+                  # M：表格列序號（左側條件＋所選標的）；N：只看左側條件；O：標的下拉選單的序號（每個標的第一次出現）
+                  f'=N(M{i-1})+IF(AND(N{i}=1,OR(COUNTA(查詢!$D$3:$D$8)=0,COUNTIF(查詢!$D$3:$D$8,C{i})>0)),1,0)',
+                  f'=IF(AND(A{i}=查詢!$B$3,OR(查詢!$B$4="全部",B{i}=查詢!$B$4),OR(查詢!$B$5="全部",F{i}=查詢!$B$5),'
+                  f'OR(查詢!$B$6="全部",E{i}=查詢!$B$6)),1,0)',
+                  f'=N(O{i-1})+IF(AND(N{i}=1,COUNTIFS(C$1:C{i-1},C{i},N$1:N{i-1},1)=0),1,0)'])
         d.cell(i, 8).number_format = "0.00%"
         d.cell(i, 10).number_format = "@"
     for c in d[1]:
         c.fill, c.font = black, white
     d.freeze_panes, d.auto_filter.ref = "A2", f"A1:L{last}"
-    for col, w in zip("ABCDEFGHIJKLM", (11, 10, 24, 7, 10, 7, 50, 12, 12, 12, 13, 13, 10)):
+    for col, w in zip("ABCDEFGHIJKLMNO", (11, 10, 24, 7, 10, 7, 50, 12, 12, 12, 13, 13, 10, 12, 12)):
         d.column_dimensions[col].width = w
 
     present = {r["cur"] for r in rows}
@@ -1115,19 +1393,24 @@ def add_query_sheets(rows: list[dict], meta: dict, path: Path) -> None:
         for i, v in enumerate([h] + vals, 1):
             o.cell(i, j, v)
         o.column_dimensions["ABCDE"[j - 1]].width = 24
+    # F：符合左側條件的標的（依表格順序），G2：個數；標的下拉選單只列這些
+    o["F1"], o["G1"], o["G2"] = "標的（符合左側條件）", "個數", f"=MAX(查詢資料!$O$2:$O${last})"
+    for i in range(2, len(funds) + 2):
+        o.cell(i, 6, f'=IF(ROW()-1>$G$2,"",INDEX(查詢資料!$C$2:$C${last},MATCH(ROW()-1,查詢資料!$O$2:$O${last},0)))')
+    o.column_dimensions["F"].width = 24
     o.sheet_state = "hidden"
 
     q.sheet_view.showGridLines = False
     q["A1"] = "貝萊德境外基金　通路查詢"
     q["A1"].font = Font(name="Microsoft JhengHei", bold=True, size=18)
-    q["A2"] = "黃色格子用下拉選單選取；標的最多選 6 檔，全部留空 = 列出該通路所有標的"
+    q["A2"] = "黃色格子用下拉選單選取；標的選單只列出符合左邊條件的標的，最多選 6 檔，全部留空 = 全部列出。標的變紅色 = 不符合目前條件"
     for i, (lab, val, col) in enumerate((("通路", "國泰世華", "A"), ("資產類別", "全部", "B"), ("收費", "後收", "C"), ("幣別", "全部", "D")), 3):
         q.cell(i, 1, lab)
         q.cell(i, 2, val)
         dv = DataValidation(type="list", formula1=f"選項!${col}$2:${col}${len(opts[i-3]) + 1}", allow_blank=False)
         q.add_data_validation(dv)
         dv.add(q.cell(i, 2))
-    dv = DataValidation(type="list", formula1=f"選項!$E$2:$E${len(funds) + 1}", allow_blank=True)
+    dv = DataValidation(type="list", formula1="OFFSET(選項!$F$2,0,0,MAX(1,選項!$G$2),1)", allow_blank=True)
     q.add_data_validation(dv)
     dv.add("D3:D8")
     for i in range(3, 9):
@@ -1162,6 +1445,8 @@ def add_query_sheets(rows: list[dict], meta: dict, path: Path) -> None:
         cond = "OR(" + ",".join(f'$D{top+1}="{k}"' for k in names) + ")"
         q.conditional_formatting.add(f"D{top+1}:D{top+most+20}", FormulaRule(formula=[cond], fill=fill(color)))
     q.conditional_formatting.add(rng, FormulaRule(formula=[f'$A{top+1}<>""'], border=box))
+    q.conditional_formatting.add("D3:D8", FormulaRule(formula=[f'AND(D3<>"",COUNTIF(選項!$F$2:$F${len(funds) + 1},D3)=0)'],
+                                                      fill=fill("F4B6B6"), font=Font(color="9C0006", bold=True)))
     for col, w in zip("ABCDEF", (12, 56, 13, 26, 14, 14)):
         q.column_dimensions[col].width = w
     q.freeze_panes = f"A{top+1}"
@@ -1260,7 +1545,7 @@ function funds(){const rows=base(),q=$('q').value.trim().toLowerCase(),pick=S.pi
  for(const r of rows){if(q&&!r.fund.toLowerCase().includes(q))continue;const k=r.asset;if(!m.has(k))m.set(k,new Map());m.get(k).set(r.fund,(m.get(k).get(r.fund)||0)+1)}
  $('funds').innerHTML=[...m].map(([a,f])=>`<h3>${esc(a)}</h3>`+[...f].map(([n,c])=>`<label><input type="checkbox" value="${esc(n)}"${pick.includes(n)?' checked':''}>${esc(n)}<i>${c}</i></label>`).join('')).join('')||'<p>沒有符合的標的</p>';
  $('pn').textContent=pick.length?`（已選 ${pick.length}）`:'（未選＝全部）'}
-function detail(r){const d=D.div[r.mdj],u='https://www.moneydj.com/funddj/yp/wb05.djhtm?a='+encodeURIComponent(r.mdj),a=`<a href="${u}" target="_blank" rel="noopener">MoneyDJ 配息頁</a>`;
+function detail(r){const d=D.div[r.mdj],u='https://www.moneydj.com/funddj/yp/'+(/^AC/i.test(r.mdj)?'funddividend':'wb05')+'.djhtm?a='+encodeURIComponent(r.mdj),a=`<a href="${u}" target="_blank" rel="noopener">MoneyDJ 配息頁</a>`;
  if(!d||!d.length)return `<p>${r.rate==null&&!r.miss?'MoneyDJ 沒有這檔的配息紀錄（多為累積型）。':'目前沒有這檔的配息明細。'}${a}</p>`;
  return `<p>最近 ${d.length} 筆配息（${esc(d.at(-1)[0])} 至 ${esc(d[0][0])}），${esc(r.cur)}計價。來源：${a}</p><div class="dv" tabindex="0"><table><thead><tr>${['配息基準日','除息日','發放日','每單位配息','年化配息率'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${d.map(x=>`<tr>${x.map((v,i)=>`<td>${esc(v||'-')}${i===4&&v?'%':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function table(){const pick=S.pick[S.bank]||[];let rows=base().filter(r=>!pick.length||pick.includes(r.fund));
@@ -1293,7 +1578,7 @@ if(D.counter){let id;try{id=localStorage.getItem('brfund-id');if(!/^[0-9a-f]{32}
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(description="貝萊德境外基金 × 7 家銀行代碼整合")
+    ap = argparse.ArgumentParser(description="貝萊德境外基金 × 12 家通路（7 家銀行＋凱基、永豐金、群益、元大、富邦證券）代碼整合")
     ap.add_argument("--out", default="output", help="輸出資料夾（預設 ./output）")
     ap.add_argument("--banks", default=",".join(BANK_KEYS),
                     help="只跑部分銀行，逗號分隔：" + ",".join(BANK_KEYS))
@@ -1327,6 +1612,11 @@ def main(argv: list[str] | None = None) -> None:
         "yuanta": lambda: run_yuanta(http),
         "esun": lambda: run_esun(http),
         "ctbc": lambda: run_ctbc(http, args.ctbc_json, args.ctbc_live, auto),
+        "kgi": lambda: run_kgi(http),
+        "sino": lambda: run_sino(http),
+        "capital": lambda: run_capital(http),
+        "yuantasec": lambda: run_yuantasec(auto),
+        "fbs": lambda: run_fbs(http),
     }
     names = {b[0]: b[1] for b in BANKS}
     bank_rows: dict[str, list[dict]] = {}
@@ -1349,7 +1639,10 @@ def main(argv: list[str] | None = None) -> None:
                 log(names[k], f"失敗：{e}")
 
     master = {m["MoneyDJ代號"]: m for m in master_list}
-    extend_master(http, master, {(r.get("MoneyDJ代號") or "").upper() for rows in bank_rows.values() for r in rows})
+    if "yuantasec" in bank_rows:
+        match_by_name(master, bank_rows["yuantasec"])
+    extend_master(http, master, {(r.get("MoneyDJ代號") or "").upper() for k, rows in bank_rows.items() for r in rows
+                                 if k in DOMESTIC_BANKS or not (r.get("MoneyDJ代號") or "").upper().startswith("AC")})
 
     cols, table, review, stats = merge(master, bank_rows)
     divs = {}
@@ -1377,7 +1670,7 @@ def main(argv: list[str] | None = None) -> None:
     notes = [{"項目": "產生時間", "內容": f"{started:%Y-%m-%d %H:%M}（耗時 {(datetime.now() - started).seconds // 60} 分）"},
              {"項目": "程式版本", "內容": VERSION},
              {"項目": "主鍵", "內容": "MoneyDJ 代號；中文/英文名稱取自 MoneyDJ 主檔（彰銀 wb01）"},
-             {"項目": "整合範圍", "內容": "境外基金（非 AC 開頭）且至少一家銀行有賣；各家原始資料表保留全部"}]
+             {"項目": "整合範圍", "內容": "境外基金（非 AC 開頭）且至少一家通路有賣；凱基、永豐另含境內基金（AC 開頭）；各家原始資料表保留全部"}]
     notes += [{"項目": f"{short}範圍", "內容": scope} for _k, short, _s, _c, _r, _ro, scope in BANKS]
     notes += [{"項目": "配息資料", "內容": ("未抓取（--no-dividend）" if args.no_dividend else
                f"MoneyDJ 配息頁 {MONEYDJ_DIV.format('<MoneyDJ代號>')} 中「配息基準日」最新的一筆之配息基準日與年化配息率%；"

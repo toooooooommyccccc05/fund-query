@@ -1,0 +1,46 @@
+name: 快速發布
+
+# 改了程式或版面推上來時，不抓網站，用上次完整更新的資料重建網頁與 Excel（約 1～2 分鐘）
+on:
+  push:
+    branches: [main]
+    paths: ["blackrock_funds.py", "build_site.py", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update                 # 與「更新基金資料」排隊，不同時執行
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4 openpyxl
+      - run: python -u build_site.py --publish-only
+      - name: 存回網頁
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs
+          git diff --cached --quiet || git commit -m "快速發布：重建網頁"
+          git pull --rebase
+          git push
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v5

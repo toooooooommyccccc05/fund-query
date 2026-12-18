@@ -1,8 +1,11 @@
 """跑爬蟲並產生 docs/（GitHub Pages 內容）。
 
+--publish-only：不抓網站，用上次完整更新存下的 data/latest.xlsx 重建網頁與 Excel（改版面、格式時用，1～2 分鐘）。
+
 某通路抓取失敗、或筆數比上次少 20% 以上時，沿用 data/last.json 內上次成功的資料，並在網頁標示。
 """
 import json
+import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -10,7 +13,7 @@ from pathlib import Path
 import blackrock_funds as bf
 
 ROOT = Path(__file__).resolve().parent
-STATE, HISTORY = ROOT / "data" / "last.json", ROOT / "data" / "dividends.json"
+STATE, HISTORY, LATEST = ROOT / "data" / "last.json", ROOT / "data" / "dividends.json", ROOT / "data" / "latest.xlsx"
 DOCS, BUILD = ROOT / "docs", ROOT / "build"
 
 
@@ -51,23 +54,39 @@ def merge_history(old, new):
 def main():
     now = datetime.now(timezone(timedelta(hours=8)))
     last = json.loads(STATE.read_text("utf-8")) if STATE.exists() else {}
-    try:
-        bf.main(["--out", str(BUILD), "--no-auto-install", *sys.argv[1:]])
-    except SystemExit as e:  # 部分銀行失敗時程式以 1 結束，仍可用其餘資料
-        print(f"爬蟲結束代碼 {e.code}")
-    files = sorted(BUILD.glob("貝萊德境外基金_整合_*.xlsx"))
-    if not files:
-        sys.exit("沒有產生整合 Excel，網站維持原狀")
-    rows, meta = bf.load_query(files[-1])
-    by_bank, dates, stale = merge_with_last(rows, last, f"{now:%Y-%m-%d}")
-    if "中信" not in stale and meta["ctbc"]:  # 中信清單是內建快照，日期以快照為準
-        dates["中信"] = meta["ctbc"]
+    quick = "--publish-only" in sys.argv
+    old_hist = json.loads(HISTORY.read_text("utf-8")) if HISTORY.exists() else {}
+    if quick:
+        if not (LATEST.exists() and last.get("meta")):
+            print("::notice::還沒有 data/latest.xlsx（完整更新後才會有），這次不重建，網站維持原狀")
+            return
+        rows, meta = bf.load_query(LATEST)
+        # 資料與上次完整更新相同：抓取日期、沿用狀態都照舊，只重新產生網頁與 Excel
+        by_bank, _, _ = merge_with_last(rows, last, "")
+        for b in last["meta"]["stale"]:  # 上次沿用舊資料的通路照舊
+            by_bank[b] = last["rows"][b]
+        dates, stale = last["dates"], last["meta"]["stale"]
+        meta.update(last["meta"])
+        hist = old_hist
+    else:
+        try:
+            bf.main(["--out", str(BUILD), "--no-auto-install", *sys.argv[1:]])
+        except SystemExit as e:  # 部分銀行失敗時程式以 1 結束，仍可用其餘資料
+            print(f"爬蟲結束代碼 {e.code}")
+        files = sorted(BUILD.glob("貝萊德境外基金_整合_*.xlsx"))
+        if not files:
+            sys.exit("沒有產生整合 Excel，網站維持原狀")
+        rows, meta = bf.load_query(files[-1])
+        by_bank, dates, stale = merge_with_last(rows, last, f"{now:%Y-%m-%d}")
+        if "中信" not in stale and meta["ctbc"]:  # 中信清單是內建快照，日期以快照為準
+            dates["中信"] = meta["ctbc"]
+        hist = merge_history(old_hist, bf.load_history(files[-1]))
     merged = [r for rs in by_bank.values() for r in rs]
     if not merged:
         sys.exit("沒有任何資料，網站維持原狀")
-    meta.update(run=f"{now:%Y-%m-%d %H:%M}", bank=dates, stale=stale, div=max((r["date"] for r in merged), default=""))
+    if not quick:
+        meta.update(run=f"{now:%Y-%m-%d %H:%M}", bank=dates, stale=stale, div=max((r["date"] for r in merged), default=""))
 
-    hist = merge_history(json.loads(HISTORY.read_text("utf-8")) if HISTORY.exists() else {}, bf.load_history(files[-1]))
     DOCS.mkdir(exist_ok=True)
     bf.write_query_html(merged, meta, DOCS / "index.html", hist)
     from openpyxl import Workbook, load_workbook
@@ -79,7 +98,9 @@ def main():
     wb.save(xlsx)
     (DOCS / ".nojekyll").touch()
     STATE.parent.mkdir(exist_ok=True)
-    STATE.write_text(json.dumps({"dates": dates, "rows": by_bank}, ensure_ascii=False, indent=0), "utf-8")
+    STATE.write_text(json.dumps({"dates": dates, "meta": meta, "rows": by_bank}, ensure_ascii=False, indent=0), "utf-8")
+    if not quick:
+        shutil.copyfile(files[-1], LATEST)
     HISTORY.write_text("{\n" + ",\n".join(f"{json.dumps(c)}: {json.dumps(h, ensure_ascii=False)}" for c, h in hist.items()) + "\n}\n", "utf-8")
     print(f"配息明細：{sum(1 for h in hist.values() if h)} 檔，共 {sum(map(len, hist.values()))} 筆")
     for b in bf.QUERY_BANKS:
