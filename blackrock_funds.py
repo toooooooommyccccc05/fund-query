@@ -876,6 +876,8 @@ def run_capital(http: Http) -> list[dict]:
 
 YSEC_BASE = "https://wealth.yuanta.com.tw/WMECPortal/Wealth/FundCenter"
 YSEC_COMPANIES = ("貝萊德投信", "貝萊德(境外基金)", "貝萊德(境外基金)-B")
+# 不列入的元大證代號（MoneyDJ 無對應：新興市場中國除外 A2 歐元、環球債券特別時機 A2 美元）
+YSEC_SKIP = {"WMF004877", "WMF001735"}
 
 
 def run_yuantasec(auto_install: bool) -> list[dict]:
@@ -919,6 +921,8 @@ def run_yuantasec(auto_install: bool) -> list[dict]:
                 m = re.search(k + r"\s*([^\n]+)", body)
                 return m.group(1).strip() if m else ""
             code = re.search(r"\b(WMF\d+|[A-Z]{2,4}\d{4,})\b", body)
+            if code and code.group(1) in YSEC_SKIP:
+                continue
             risk = re.search(r"RR\s*(\d)", field("風險屬性"))
             rows.append({"元大證代號": code.group(1) if code else "", "名稱": clean_cn_name(name), "Lipper頁碼": lid,
                          "風險等級": f"RR{risk.group(1)}" if risk else field("風險屬性"),
