@@ -1531,7 +1531,7 @@ aside input[type=search]{width:100%;margin:8px 0}
 <div class="scroll" id="out"></div><p class="note" id="note"></p><p class="note">點任一列可展開最近的配息紀錄，再點一次收合。複製表格時不含展開的內容，可直接貼到 PowerPoint、Excel 或 Word。</p>
 <p class="note">基金配息率不代表基金報酬率，且過去配息率不代表未來配息率；基金淨值可能因市場因素而上下波動。下單前請以各銀行公告為準。</p>
 <p class="note">本網頁為個人整理的公開資料，非貝萊德或各銀行的官方網站，不構成投資建議。</p>
-<p class="note" id="cntn" hidden>線上人數為最近約 2 分半內開著本頁的瀏覽器數，累計為不重複的瀏覽器數；只記錄隨機編號與時間，不記錄姓名或 IP。</p></section></main></div>
+<p class="note" id="cntn" hidden>線上人數為最近約 2 分半內開著本頁的瀏覽器數，累計人數為不重複的瀏覽器數，同一瀏覽器隔 30 分鐘以上再使用則人次加 1；只記錄隨機編號與時間，不記錄姓名或 IP。</p></section></main></div>
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),KEY='brfund1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1576,7 +1576,7 @@ $('asof').textContent=`資料更新 ${D.meta.run}，最新配息基準日 ${D.me
 if(innerWidth<861)$('pick').open=false;
 draw();
 if(D.counter){let id;try{id=localStorage.getItem('brfund-id');if(!/^[0-9a-f]{32}$/.test(id||'')){id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('brfund-id',id)}}catch(e){id=''}
- let t0=0;const beat=async()=>{if(document.hidden||!id||Date.now()-t0<55000)return;t0=Date.now();try{const r=await fetch(D.counter,{method:'POST',body:id});if(!r.ok)throw 0;const j=await r.json();$('cnt').textContent=`目前線上 ${j.online} 人・累計 ${j.total} 人`;$('cnt').hidden=$('cntn').hidden=false}catch(e){$('cnt').hidden=$('cntn').hidden=true}};
+ let t0=0;const beat=async()=>{if(document.hidden||!id||Date.now()-t0<55000)return;t0=Date.now();try{const r=await fetch(D.counter,{method:'POST',body:id});if(!r.ok)throw 0;const j=await r.json();$('cnt').textContent=`目前線上 ${j.online} 人・累計 ${j.total} 人${j.visits?`・${j.visits} 人次`:''}`;$('cnt').hidden=$('cntn').hidden=false}catch(e){$('cnt').hidden=$('cntn').hidden=true}};
  beat();setInterval(beat,60000);document.addEventListener('visibilitychange',beat)}}
 </script></body></html>'''
 

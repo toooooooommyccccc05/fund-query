@@ -9,4 +9,4 @@
 - 中國信託的上架清單與風險屬性為手動擷取的版本，日期顯示於網頁
 - 點基金可展開配息紀錄；MoneyDJ 只提供最近 24 筆，`data/dividends.json` 會逐日累積
 - 元大證券網站沒有 MoneyDJ 代號，以名稱＋級別＋幣別＋淨值日期＋淨值比對，對不上的不列入
-- 線上與累計人數由 `counter/`（Cloudflare Worker + D1）計算，只存隨機編號與最後回報時間
+- 線上人數、累計人數與人次由 `counter/`（Cloudflare Worker + D1）計算，只存隨機編號與最後回報時間
