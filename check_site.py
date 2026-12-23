@@ -28,13 +28,25 @@ def rules():
     assert bf.display_name(p, False, "年配").endswith("A4 歐元年配息")
     assert bf.display_name(p, False, "月配").endswith("A4 歐元月配息")
     assert bf.display_name(bf.parse_name("貝萊德世界黃金基金A2美元"), False, "").endswith("A2 美元累積")
-    m = {"SHZB2": {"中文名稱": "貝萊德環球資產配置基金 A2 美元", "英文名稱": "E", "計價幣別": "美元"}}
+    class Taishin:  # 台新：只列有「申購」按鈕的；整頁都沒有按鈕時要報錯，不可全部放行
+        def __init__(self, button):
+            self.button = button
 
-    def pick(a, b):
-        two = [{"台新代號": c, "名稱": "貝萊德環球資產配置", "風險報酬等級": "RR3", "MoneyDJ代號": "SHZB2", "可申購": v} for c, v in (("MSZ1", a), ("MSJ3", b))]
-        return [x["台新代號"] for x in bf.merge(m, {"taishin": two})[1]]
-    assert pick("否", "是") == ["MSJ3"], "同代號只有一檔可申購，應採用那一檔"
-    assert pick("是", "是") == pick("否", "否") == pick("", "") == [], "分不出來時不可猜"
+        def fetch(self, url, **kw):
+            row = "<a href=\"javascript:ChangeBaseURL('SHZB2-{0}');\">貝萊德環球資產配置</a>"
+            return ((self.button + row.format("MSJ3") + row.format("MSZ1")) if "FundSearch" in url else "").encode("big5")
+    detail, wait = bf.moneydj_detail, bf.time.sleep
+    bf.moneydj_detail, bf.time.sleep = lambda *a: {}, lambda s: None
+    try:
+        assert [r["台新代號"] for r in bf.run_taishin(Taishin("<a href=\"javascript:Gen_ProductBuy('1','MSJ3');\">申購</a>"))] == ["MSJ3"]
+        try:
+            bf.run_taishin(Taishin(""))
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("找不到申購按鈕時應報錯")
+    finally:
+        bf.moneydj_detail, bf.time.sleep = detail, wait
     gate()
     print("規則測試通過")
 

@@ -59,7 +59,7 @@ BANK_KEYS = ["chb", "cathay", "taishin", "fubon", "yuanta", "esun", "ctbc", "kgi
 BANKS = [
     ("chb", "彰銀", "彰化銀行", "彰銀代號", "風險等級", "彰銀風險等級", "彰銀有上架的貝萊德基金"),
     ("cathay", "國泰", "國泰世華", "國泰代號", "風險屬性(本行)", "國泰風險屬性(本行)", "基金公司 貝萊德投信（不篩配息）"),
-    ("taishin", "台新", "台新", "台新代號", "風險報酬等級", "台新風險報酬等級", "境外 / 貝萊德投信(境外)（前收＋後收，不篩配息）"),
+    ("taishin", "台新", "台新", "台新代號", "風險報酬等級", "台新風險報酬等級", "境外 / 貝萊德投信(境外)（前收＋後收，不篩配息；只列有「申購」按鈕的基金）"),
     ("fubon", "北富", "台北富邦", "北富代號", "風險等級", "北富風險等級", "關鍵字「貝萊德」（前收＋後收，不含新台幣計價的境內基金）"),
     ("yuanta", "元大", "元大", "元大代號", "風險等級", "元大風險等級", "基金公司 國外-貝萊德投信"),
     ("esun", "玉山", "玉山", "玉山代號", "風險報酬等級(本行)", "玉山風險報酬等級(本行)", "基金公司 貝萊德投信（前收＋後收）"),
@@ -607,14 +607,17 @@ def run_taishin(http: Http) -> list[dict]:
         buyable.update(re.findall(r"Gen_ProductBuy\('[^']*','([A-Z0-9]+)'\)", text))
         return row_re.findall(text)
 
-    funds = all_pages(get, lambda m: m[1], 1)
+    listed = all_pages(get, lambda m: m[1], 1)
+    if not buyable:
+        raise RuntimeError("清單找不到「申購」按鈕，無法判斷哪些基金可以申購")
+    funds = [m for m in listed if m[1] in buyable]
+    log("台新", f"清單 {len(listed)} 檔，可申購 {len(funds)} 檔")
     rows = []
     for mdj, ts, name in funds:
         d = moneydj_detail(http, TAISHIN_BASE, f"{mdj}-{ts}")
         rows.append({"台新代號": ts, "名稱": clean_cn_name(strip_tags(name)),
                      "風險報酬等級": d.get("風險報酬等級", ""), "MoneyDJ代號": mdj.upper(),
-                     "英文名稱": d.get("基金英文名稱", ""), "幣別": d.get("計價幣別", ""),
-                     "可申購": ("是" if ts in buyable else "否") if buyable else ""})
+                     "英文名稱": d.get("基金英文名稱", ""), "幣別": d.get("計價幣別", "")})
     return rows
 
 
@@ -1245,9 +1248,6 @@ def merge(master: dict[str, dict], bank_rows: dict[str, list[dict]]):
                 if len(regular) == 1:
                     n_channel += len(rs) - 1
                     rs = regular
-            if len(rs) > 1:  # 網站有標示能否申購（台新的「申購」按鈕）：只有一檔可申購時採用那一檔
-                can = [r for r in rs if r.get("可申購") == "是"]
-                rs = can if len(can) == 1 else rs
             if len(rs) > 1:  # 同一銀行多檔對到同一代號 → 不猜
                 for r in rs:
                     review.append({"銀行": short, "代號": r[code_col], "名稱": r["名稱"],
