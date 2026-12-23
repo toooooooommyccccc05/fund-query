@@ -28,7 +28,7 @@ section{margin-top:32px}h2{font-size:20px;margin:0 0 4px}h3{font-size:16px;margi
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin:0}
 .tiles dt{font-size:13px;color:var(--sub)}.tiles dd{margin:0;font-size:26px;font-weight:700;line-height:1.25}
 .share{margin-top:14px;font-size:14px}.share p{margin:0 0 4px;display:flex;justify-content:space-between;gap:12px}
-.seg{display:flex;gap:2px;height:8px;border-radius:99px;overflow:hidden;background:var(--soft)}.seg i{background:var(--c)}.seg i+i{background:#c9c9c9}
+.seg{display:flex;gap:2px;height:8px;border-radius:99px;overflow:hidden;background:var(--soft)}.seg i{background:var(--c)}.seg .rest{background:#c9c9c9}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--sub);margin:0 0 8px}
 svg{display:block;width:100%;overflow:visible}svg text{font-size:12px;fill:var(--sub);font-variant-numeric:tabular-nums}
 .b{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:2px 12px;align-items:center;font-size:14px;padding:4px 0}
@@ -98,7 +98,7 @@ function draw(){const S=new Map(J.sum.map(r=>[r.site+'|'+r.k,r.v])),V=new Map(J.
  $('asof').textContent=`統計至 ${J.today}`;$('first').textContent=J.first||J.today;$('span').textContent=`${dates[0]} 至 ${dates.at(-1)}，共 ${dates.length} 天`;
  $('lg').replaceChildren(...Object.entries(SITES).map(([s,n])=>el('span',{c:s},el('span',{class:'key'}),n)));
  $('sites').replaceChildren(...Object.entries(SITES).map(([s,n])=>{const t=k=>dates.reduce((a,d)=>a+val(d,s,k),0),p=t('people'),nw=t('new'),mb=t('mobile'),c=J.now[s];
-  const tile=(l,v)=>el('div',{},el('dt',{},l),el('dd',{},v)),share=(a,b,x)=>{const g=el('div',{class:'seg','aria-hidden':'true'}),i=el('i'),j=el('i');i.style.flex=x;j.style.flex=p-x;if(x)g.append(i);if(p-x)g.append(j);return el('div',{class:'share'},el('p',{},el('span',{},`${a} ${pc(x,p)}%`),el('span',{},`${b} ${100-pc(x,p)}%`)),g)};
+  const tile=(l,v)=>el('div',{},el('dt',{},l),el('dd',{},v)),share=(a,b,x)=>{const g=el('div',{class:'seg','aria-hidden':'true'}),i=el('i'),j=el('i',{class:'rest'});i.style.flex=x;j.style.flex=p-x;if(x)g.append(i);if(p-x)g.append(j);return el('div',{class:'share'},el('p',{},el('span',{},`${a} ${pc(x,p)}%`),el('span',{},`${b} ${100-pc(x,p)}%`)),g)};
   return el('div',{class:'site',c:s},el('h2',{},n),el('dl',{class:'tiles'},tile('目前線上',fmt(c.online)),tile('累計人數',fmt(c.total)),tile('累計人次',fmt(c.visits)),tile('期間人次',fmt(t('visits'))),tile('平均每日人數',fmt(Math.round(p/dates.length*10)/10)),tile('期間新訪客',fmt(nw))),...(p?[share('手機','電腦',mb),share('新訪客','回訪',Math.min(nw,p))]:[]))}));
  line('people','people',dates,val);line('visits','visits',dates,val);
  const H=['日期',...Object.values(SITES).flatMap(n=>[n+' 人數',n+' 人次'])];$('days').replaceChildren(el('thead',{},el('tr',{},...H.map(h=>el('th',{scope:'col'},h)))),el('tbody',{},...[...dates].reverse().map(d=>el('tr',{},el('td',{},d),...Object.keys(SITES).flatMap(s=>[el('td',{},fmt(val(d,s,'people'))),el('td',{},fmt(val(d,s,'visits')))])))));
