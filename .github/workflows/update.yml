@@ -28,7 +28,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python -m playwright install --with-deps chromium
+      - run: python -u check_site.py --rules
       - run: python -u build_site.py
+      - run: python -u check_site.py   # 不通過就停在這裡，網站維持原狀
       - name: 存回資料
         run: |
           git config user.name "github-actions[bot]"

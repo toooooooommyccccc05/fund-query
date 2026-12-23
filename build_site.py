@@ -14,11 +14,22 @@ import blackrock_funds as bf
 
 ROOT = Path(__file__).resolve().parent
 STATE, HISTORY, LATEST = ROOT / "data" / "last.json", ROOT / "data" / "dividends.json", ROOT / "data" / "latest.xlsx"
+KNOWN = ROOT / "data" / "yuantasec_known.json"  # 元大證券已核對過的 MoneyDJ 代號
+CTBC = ROOT / "data" / "ctbc_search.json"  # 中信人工擷取的清單（風險屬性），更新方式見 維護說明.md
+CTBC_STATE = ROOT / "data" / "ctbc_state.json"  # 中信自動偵測上架的紀錄
 DOCS, BUILD = ROOT / "docs", ROOT / "build"
 
 
 def merge_with_last(rows, last, today):
-    """回傳 (合併後的列, 各通路資料日期, 沿用舊資料的通路)。"""
+    """回傳 (合併後的列, 各通路資料日期, 沿用舊資料的通路)。today 空白 = 沒有重新抓取，日期沿用上次。
+    每列的 got = 這檔基金的配息資料實際抓到的日期。"""
+    last_run = last.get("meta", {}).get("run", "")[:10]
+    old_got = {r["mdj"]: r.get("got") or last_run for rs in last.get("rows", {}).values() for r in rs}
+    for rs in last.get("rows", {}).values():
+        for r in rs:
+            r["got"] = old_got[r["mdj"]]
+    for r in rows:
+        r["got"] = today or old_got.get(r["mdj"], last_run)
     by_bank, dates, stale = {}, {}, []
     for b in bf.QUERY_BANKS:
         new = [r for r in rows if r["bank"] == b]
@@ -37,7 +48,7 @@ def merge_with_last(rows, last, today):
         for r in rs:
             g = good.get(r["mdj"])
             if g:
-                r["rate"], r["date"], r["miss"] = g["rate"], g["date"], False
+                r["rate"], r["date"], r["miss"], r["got"] = g["rate"], g["date"], False, g["got"]
     return by_bank, dates, stale
 
 
@@ -70,7 +81,7 @@ def main():
         hist = old_hist
     else:
         try:
-            bf.main(["--out", str(BUILD), "--no-auto-install", *sys.argv[1:]])
+            bf.main(["--out", str(BUILD), "--no-auto-install", "--known", str(KNOWN), "--ctbc-json", str(CTBC), "--ctbc-state", str(CTBC_STATE), *sys.argv[1:]])
         except SystemExit as e:  # 部分銀行失敗時程式以 1 結束，仍可用其餘資料
             print(f"爬蟲結束代碼 {e.code}")
         files = sorted(BUILD.glob("貝萊德境外基金_整合_*.xlsx"))
@@ -78,14 +89,16 @@ def main():
             sys.exit("沒有產生整合 Excel，網站維持原狀")
         rows, meta = bf.load_query(files[-1])
         by_bank, dates, stale = merge_with_last(rows, last, f"{now:%Y-%m-%d}")
-        if "中信" not in stale and meta["ctbc"]:  # 中信清單是內建快照，日期以快照為準
-            dates["中信"] = meta["ctbc"]
         hist = merge_history(old_hist, bf.load_history(files[-1]))
     merged = [r for rs in by_bank.values() for r in rs]
     if not merged:
         sys.exit("沒有任何資料，網站維持原狀")
     if not quick:
         meta.update(run=f"{now:%Y-%m-%d %H:%M}", bank=dates, stale=stale, div=max((r["date"] for r in merged), default=""))
+
+    got = {r["mdj"]: r["got"] for r in merged}
+    meta["got"] = max(got.values())
+    meta["got_old"] = {c: d for c, d in got.items() if d != meta["got"]}
 
     DOCS.mkdir(exist_ok=True)
     bf.write_query_html(merged, meta, DOCS / "index.html", hist)

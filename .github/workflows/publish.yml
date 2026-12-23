@@ -4,7 +4,7 @@ name: 快速發布
 on:
   push:
     branches: [main]
-    paths: ["blackrock_funds.py", "build_site.py", ".github/workflows/publish.yml"]
+    paths: ["blackrock_funds.py", "build_site.py", "check_site.py", "requirements.txt", ".github/workflows/publish.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,8 +28,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install requests beautifulsoup4 openpyxl
+      - run: pip install -r requirements.txt
+      - run: python -u check_site.py --rules
       - run: python -u build_site.py --publish-only
+      - run: python -u check_site.py   # 不通過就停在這裡，網站維持原狀
       - name: 存回網頁
         run: |
           git config user.name "github-actions[bot]"

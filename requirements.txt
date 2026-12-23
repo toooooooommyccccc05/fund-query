@@ -1,4 +1,4 @@
-requests
-beautifulsoup4
-openpyxl
-playwright
+requests==2.34.2
+beautifulsoup4==4.15.0
+openpyxl==3.1.5
+playwright==1.66.1

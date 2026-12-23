@@ -288,7 +288,7 @@ def core_cn(name: str) -> str:
 
 # ====================================================================== MoneyDJ
 
-DETAIL_FIELDS = ("基金名稱", "基金英文名稱", "成立日期", "計價幣別", "風險報酬等級")
+DETAIL_FIELDS = ("基金名稱", "基金英文名稱", "成立日期", "計價幣別", "風險報酬等級", "配息頻率")
 
 
 def moneydj_detail(http: Http, base: str, a: str) -> dict:
@@ -371,6 +371,7 @@ def run_master_and_chb(http: Http) -> tuple[list[dict], list[dict]]:
             "中文名稱(原始)": d.get("基金名稱") or strip_tags(x["V3"]),
             "主檔來源": "彰銀SearchJSON",
             "淨值日期": x.get("V1", ""), "淨值": x.get("V18", ""),
+            "配息頻率": d.get("配息頻率", ""),
         })
         if x["V29"] not in ("", "N/A"):
             chb.append({
@@ -393,7 +394,7 @@ def extend_master(http: Http, master: dict[str, dict], codes: set[str]) -> None:
             "MoneyDJ代號": code, "中文名稱": clean_cn_name(d["基金名稱"]),
             "英文名稱": d.get("基金英文名稱", ""), "成立日期": d.get("成立日期", ""),
             "計價幣別": d.get("計價幣別", ""), "境內外": "境內" if code.startswith("AC") else "境外",
-            "中文名稱(原始)": d["基金名稱"], "主檔來源": "補抓wb01/wr01",
+            "中文名稱(原始)": d["基金名稱"], "主檔來源": "補抓wb01/wr01", "配息頻率": d.get("配息頻率", ""),
         }
         log("主檔", f"補進 {code} {master[code]['中文名稱']}")
 
@@ -549,6 +550,9 @@ FUBON_READY_JS = """() => {
 }"""
 
 
+FUBON_RETRY_WAITS = (30, 60, 120)  # 風險等級「不明」時，隔幾秒再重讀（共三輪）
+
+
 def fubon_items(http: Http) -> list[dict]:
     """北富清單（XML，前收＋後收），排除境內基金與已下架的基金。"""
     body = ("pageSwitch=2&checkbox2=&checkbox1=&checkbox3=&checkbox4=&checkbox5=false"
@@ -607,29 +611,51 @@ def run_fubon(http: Http, auto_install: bool) -> list[dict]:
                     "對應備註": "" if len(codes) == 1 else f"公開說明書連結代號：{codes}"}
         finally:
             page.close()
-            time.sleep(0.4)
+            time.sleep(1)  # 網站較慢，放慢一點
 
-    rows = []
+    def risk_ok(d: dict, x: dict) -> bool:
+        """明細頁風險等級有讀到，且與清單的 RAM_TYPE 一致（清單沒有時只看有沒有讀到）。"""
+        risk = d.get("風險等級", "")
+        return bool(re.fullmatch(r"P\d", risk)) and risk == (list_risk(x) or risk)
+
+    def list_risk(x: dict) -> str:
+        return "P" + x["RAM_TYPE"] if x.get("RAM_TYPE", "").isdigit() else ""
+
+    details: dict[str, dict] = {}
     with sync_playwright() as pw:
         browser = launch_chromium(pw, auto_install)
         for i, x in enumerate(items, 1):
-            code = x.get("FUND_CODE", "")
-            list_risk = "P" + x["RAM_TYPE"] if x.get("RAM_TYPE", "").isdigit() else ""
-            d = read_detail(browser, code)
-            if list_risk and d.get("風險等級") and d["風險等級"] != list_risk:
-                d = read_detail(browser, code)  # 與清單不一致 → 重抓一次
-            warn = ""
-            if list_risk and d.get("風險等級") and d["風險等級"] != list_risk:
-                warn = f"明細頁風險 {d['風險等級']} ≠ 清單 RAM_TYPE {list_risk}"
-            rows.append({"北富代號": code, "名稱": clean_cn_name(x.get("FUND_NAME", "")),
-                         "風險等級": d.get("風險等級", ""), "MoneyDJ代號": d.get("MoneyDJ代號", ""),
-                         "對應備註": d.get("對應備註", ""), "英文名稱": d.get("英文名稱", ""),
-                         "成立日期": d.get("成立日期", ""), "幣別": x.get("CURRENCY_CODE", ""),
-                         "配息頻率": x.get("WITH_INTEREST_RATE_CHINESE", ""),
-                         "系列": x.get("ORG_FUND_NAME", ""), "清單風險(RAM_TYPE)": list_risk, "警示": warn})
+            details[x["FUND_CODE"]] = read_detail(browser, x["FUND_CODE"])
             if i % 10 == 0:
                 log("北富", f"{i}/{len(items)}")
+        # 伺服器忙的時候不回傳風險等級，頁面就寫「不明」且不會再更新；等全部讀完、隔一段時間再重讀
+        for wait in FUBON_RETRY_WAITS:
+            again = [x["FUND_CODE"] for x in items if not risk_ok(details[x["FUND_CODE"]], x)]
+            if not again:
+                break
+            log("北富", f"{len(again)} 檔風險等級未讀到或與清單不同，{wait} 秒後重讀：{'、'.join(again[:10])}")
+            time.sleep(wait)
+            for code in again:
+                d = read_detail(browser, code)
+                if d.get("風險等級") or not details[code].get("風險等級"):
+                    details[code] = d
         browser.close()
+
+    rows = []
+    for x in items:
+        code, listed = x["FUND_CODE"], list_risk(x)
+        d, warn = details[code], ""
+        if listed and not re.fullmatch(r"P\d", d.get("風險等級", "")):
+            log("北富", f"{code} 重讀後仍無風險等級，採用清單的 {listed}")
+            d["風險等級"] = listed
+        if listed and d["風險等級"] != listed:
+            warn = f"明細頁風險 {d['風險等級']} ≠ 清單 RAM_TYPE {listed}"
+        rows.append({"北富代號": code, "名稱": clean_cn_name(x.get("FUND_NAME", "")),
+                     "風險等級": d.get("風險等級", ""), "MoneyDJ代號": d.get("MoneyDJ代號", ""),
+                     "對應備註": d.get("對應備註", ""), "英文名稱": d.get("英文名稱", ""),
+                     "成立日期": d.get("成立日期", ""), "幣別": x.get("CURRENCY_CODE", ""),
+                     "配息頻率": x.get("WITH_INTEREST_RATE_CHINESE", ""),
+                     "系列": x.get("ORG_FUND_NAME", ""), "清單風險(RAM_TYPE)": listed, "警示": warn})
     return rows
 
 
@@ -758,15 +784,28 @@ def ctbc_playwright(auto_install: bool) -> list[dict] | None:
     return [x for k in sorted(pages) for x in pages[k]] or None
 
 
-def run_ctbc(http: Http, ctbc_json: str | None, live: bool, auto_install: bool) -> list[dict]:
+CTBC_SCAN_AHEAD = 40   # 往目前最大號碼之後再多查幾號
+CTBC_MISS_DAYS = 3     # 連續幾天查不到才標示可能下架
+CTBC_NEW_RISK = "待確認"
+
+
+def run_ctbc(http: Http, ctbc_json: str | None, live: bool, auto_install: bool, state: dict | None = None) -> list[dict]:
+    """中信搜尋頁不開放自動化程式，風險屬性來自人工擷取的清單；上架與否則用公開的基金文件網址（CTBC_MAP）逐號查：
+    清單以外查得到的號碼 = 新上架（風險屬性待確認）；原本查得到、連續幾天查不到 = 可能下架。
+    state：known = 查得到過的 {代號: MoneyDJ代號}，miss = {代號: [查不到的日期]}。"""
+    state = state if state is not None else {}
+    known, miss = state.setdefault("known", {}), state.setdefault("miss", {})
     funds, source = None, ""
     if ctbc_json:
-        funds = normalize_ctbc(json.loads(Path(ctbc_json).read_text(encoding="utf-8")))
-        source = f"檔案 {Path(ctbc_json).name}"
+        obj = json.loads(Path(ctbc_json).read_text(encoding="utf-8"))
+        funds, day = normalize_ctbc(obj), obj.get("date", "") if isinstance(obj, dict) else ""
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", day) or len(funds) != obj.get("resultCount"):
+            raise RuntimeError(f"{Path(ctbc_json).name} 缺擷取日期，或筆數與中信顯示的總數不符，請重新擷取")
+        source = f"人工擷取 {day}"
     elif live:
         try:
             funds = ctbc_playwright(auto_install)
-            source = "Playwright"
+            source = f"Playwright {datetime.now():%Y-%m-%d}"
         except Exception as e:  # noqa: BLE001
             log("中信", f"Playwright 失敗：{e}")
         if not funds:
@@ -775,14 +814,53 @@ def run_ctbc(http: Http, ctbc_json: str | None, live: bool, auto_install: bool) 
         funds = normalize_ctbc(json.loads(CTBC_SNAPSHOT))
         source = f"內建快照 {CTBC_SNAPSHOT_DATE}"
     log("中信", f"清單 {len(funds)} 檔（{source}），抓 MoneyDJ 代號")
-    rows = []
+    today, rows, gone = f"{datetime.now():%Y-%m-%d}", [], []
+
+    def row(code, name, risk, mdj, note, cur="", cycle=""):
+        return {"中信代號": code, "名稱": name, "風險屬性": risk, "MoneyDJ代號": mdj, "對應備註": note,
+                "幣別": cur, "配息週期": cycle, "清單來源": source, "狀態": ""}
+
     for x in funds:
-        code, note = moneydj_code_from_map(http, CTBC_MAP, x["prodNo"], downfiles=(5, 1, 2, 6, 7))
-        rows.append({"中信代號": x["prodNo"], "名稱": clean_cn_name(x["prodName"]),
-                     "風險屬性": x.get("prodRiskAttrName", ""), "MoneyDJ代號": code, "對應備註": note,
-                     "幣別": x.get("valueCurName", ""), "配息週期": (x.get("dvdCycle") or "").strip(),
-                     "清單來源": source})
+        code, (mdj, note) = x["prodNo"], moneydj_code_from_map(http, CTBC_MAP, x["prodNo"], downfiles=(5, 1, 2, 6, 7))
+        r = row(code, clean_cn_name(x["prodName"]), x.get("prodRiskAttrName", ""), mdj, note,
+                x.get("valueCurName", ""), (x.get("dvdCycle") or "").strip())
+        if not mdj and code in known:
+            gone.append(r)
+        rows.append(r)
+    listed, have = {r["中信代號"] for r in rows}, {r["MoneyDJ代號"] for r in rows if r["MoneyDJ代號"]}
+    have |= {known[r["中信代號"]] for r in gone}
+    top = max(int(c[5:]) for c in listed | set(known) if c.startswith("00300"))
+    new = 0
+    for code in (f"00300{i:03d}" for i in range(1, min(top + CTBC_SCAN_AHEAD, 999) + 1)):
+        if code in listed:
+            continue
+        mdj, note = moneydj_code_from_map(http, CTBC_MAP, code, downfiles=(5,))
+        r = row(code, "（自動偵測，不在人工清單）", CTBC_NEW_RISK, mdj, note)
+        if not mdj and code in known:
+            gone.append(r)
+        elif not mdj:
+            continue
+        elif mdj in have:  # 與清單內的基金同一檔：不取代，列入待確認
+            r["MoneyDJ代號"], r["對應備註"] = "", f"與清單內另一代號同為 {mdj}"
+        else:
+            have.add(mdj)
+            new += 1
+        rows.append(r)
+    if len(gone) > 0.2 * max(1, len(known)):
+        raise RuntimeError(f"{len(gone)} 檔原本查得到的基金這次查不到，判斷為網站異常")
+    for r in rows:
+        if r["MoneyDJ代號"]:
+            known[r["中信代號"]] = r["MoneyDJ代號"]
+            miss.pop(r["中信代號"], None)
+    for r in gone:  # 先沿用原本的對應，連續幾天都查不到才標示
+        code = r["中信代號"]
+        r["MoneyDJ代號"], r["對應備註"] = known[code], "這次查不到，沿用先前的對應"
+        miss[code] = sorted({*miss.get(code, []), today})[-30:]
+        if len(miss[code]) >= CTBC_MISS_DAYS:
+            r["狀態"] = "可能下架"
+    log("中信", f"自動偵測到清單以外的上架基金 {new} 檔，可能下架 {sum(r['狀態'] == '可能下架' for r in rows)} 檔")
     return rows
+
 
 # ====================================================================== 8. 凱基證券
 
@@ -957,30 +1035,41 @@ def _same_nav(a: str, b: str) -> bool:
         return False
 
 
-def match_by_name(master: dict[str, dict], rows: list[dict]) -> None:
-    """沒有代號可對的通路：名稱拆成（基金, 級別, 幣別, 避險）與主檔比對，唯一一檔、且淨值日期與淨值都相同才填入。"""
+def match_by_name(master: dict[str, dict], rows: list[dict], state: dict | None = None) -> None:
+    """沒有代號可對的通路：名稱拆成（基金, 級別, 幣別, 避險）與主檔比對，唯一一檔、且淨值日期與淨值都相同才填入。
+    兩邊淨值更新時間不同（早上元大證常比 MoneyDJ 早一天），所以用 state 記住：
+    known = 已核對過的 {代號: MoneyDJ代號}，名稱仍對到同一檔就沿用；pending = 未核對者最近幾天的淨值，等 MoneyDJ 跟上再比。"""
+    state = state if state is not None else {}
+    known, pending = state.setdefault("known", {}), state.setdefault("pending", {})
     index = defaultdict(list)
     for code, m in master.items():
         k = _name_key(m["中文名稱"], m.get("計價幣別", ""))
         if k:
             index[k].append(code)
-    day = lambda s: tuple(int(x) for x in re.findall(r"\d+", str(s or ""))[:3])
+    day = lambda s: "/".join(f"{int(x):02d}" for x in re.findall(r"\d+", str(s or ""))[:3])  # noqa: E731
     for r in rows:
         k = _name_key(r["名稱"], {"新台幣": "台幣"}.get(r.get("幣別", ""), r.get("幣別", "")))
         cands = index.get(k, []) if k else []
         if len(cands) != 1:
             r["對應備註"] = "名稱無法解析" if not k else ("主檔找不到同名同級別同幣別" if not cands else f"主檔多檔符合 {cands}")
             continue
-        m = master[cands[0]]
-        mine, theirs = (r.get("淨值日期"), r.get("淨值")), (m.get("淨值日期"), m.get("淨值"))
-        if not all(mine) or not all(theirs):
-            r["對應備註"] = f"名稱對到 {cands[0]}，但缺淨值無法核對（元大證 {mine} / MoneyDJ {theirs}）"
+        own, cand, m = r.get("元大證代號", ""), cands[0], master[cands[0]]
+        if own and known.get(own) == cand:
+            r["MoneyDJ代號"], r["對應方式"] = cand, "先前已用淨值核對"
             continue
-        if day(mine[0]) != day(theirs[0]) or not _same_nav(str(mine[1]), str(theirs[1])):
-            r["對應備註"] = f"名稱對到 {cands[0]}，但淨值不同（元大證 {mine[0]} {mine[1]} / MoneyDJ {theirs[0]} {theirs[1]}）"
+        navs = dict(pending.get(own, {}))
+        if r.get("淨值日期") and r.get("淨值"):
+            navs[day(r["淨值日期"])] = str(r["淨值"])
+        theirs = (day(m.get("淨值日期")), str(m.get("淨值") or ""))
+        if theirs[0] in navs and _same_nav(navs[theirs[0]], theirs[1]):
+            r["MoneyDJ代號"], r["對應方式"] = cand, "名稱＋級別＋幣別＋淨值日期＋淨值"
+            if own:
+                known[own] = cand
+                pending.pop(own, None)
             continue
-        r["MoneyDJ代號"] = cands[0]
-        r["對應方式"] = "名稱＋級別＋幣別＋淨值日期＋淨值"
+        r["對應備註"] = f"名稱對到 {cand}，但淨值尚未核對成功（元大證 {navs} / MoneyDJ {theirs[0]} {theirs[1]}）"
+        if own and navs:
+            pending[own] = dict(sorted(navs.items())[-7:])
 
 
 # ====================================================================== 12. 富邦證券
@@ -1238,7 +1327,17 @@ def parse_name(cn: str) -> dict:
             "hedge": "避險" if hedged or "避險" in rest else "", "status": f"（{status[1]}）" if status else ""}
 
 
-def display_name(p: dict, long: bool) -> str:
+def display_name(p: dict, long: bool, freq: str = "") -> str:
+    """freq：MoneyDJ 基本資料的「配息頻率」（月配、年配…；累積型為空白），名稱中的「月配息」依它調整。"""
+    name = _display_name(p, long)
+    if not re.fullmatch(r"\S{1,3}配", freq):
+        return name
+    if "月配息" in name:
+        return name.replace("月配息", freq + "息")
+    return name.replace("累積", freq + "息")
+
+
+def _display_name(p: dict, long: bool) -> str:
     if p.get("domestic"):
         kind = {"月配": "月配息", "累積": "累積"}.get(p["kind"], "")
         return f"貝萊德{p['fund']}基金（境內）{(' ' + p['letter']) if p['letter'] else ''} {p['cur']}{kind}".replace("  ", " ")
@@ -1261,7 +1360,7 @@ def load_query(xlsx: Path) -> tuple[list[dict], dict]:
     it = wb["整合"].iter_rows(values_only=True)
     head = list(next(it))
     info = {r[0]: r[1] for r in wb["說明"].iter_rows(values_only=True) if r[0]}
-    cur_of = {}  # MoneyDJ代號 → 計價幣別（境內基金名稱沒寫幣別時用）
+    cur_of, freq_of = {}, {}  # MoneyDJ代號 → 計價幣別（境內基金名稱沒寫幣別時用）、配息頻率
     if "MoneyDJ主檔" in wb.sheetnames:
         mh = None
         for x in wb["MoneyDJ主檔"].iter_rows(values_only=True):
@@ -1269,6 +1368,8 @@ def load_query(xlsx: Path) -> tuple[list[dict], dict]:
                 mh = list(x)
             elif "計價幣別" in mh:
                 cur_of[x[0]] = x[mh.index("計價幣別")] or ""
+                if "配息頻率" in mh:
+                    freq_of[x[0]] = nfkc(x[mh.index("配息頻率")]).strip()
     rows, unknown = [], set()
     for raw in it:
         r = dict(zip(head, raw))
@@ -1297,7 +1398,7 @@ def load_query(xlsx: Path) -> tuple[list[dict], dict]:
             base = r.get("配息基準日") or ""
             rows.append({"bank": b, "asset": asset, "fund": p["fund"], "cls": f"{p['letter']}{p['kind']}" if p.get("domestic") else f"{p['letter']}{p['num']}",
                          "cur": p["cur"], "fee": ("後收" if p["letter"] == "N" else "前收") if p.get("domestic") else ("前收" if p["letter"] == "A" else "後收"),
-                         "name": display_name(p, b in LONG_NAME), "rate": r.get("年化配息率%"),
+                         "name": display_name(p, b in LONG_NAME, freq_of.get(r["MoneyDJ代號"], "")), "rate": r.get("年化配息率%"),
                          "date": "" if "未抓到" in str(base) else str(base), "miss": "未抓到" in str(base),
                          "risk": str(r[head[i + 1]] or "未提供"), "code": str(r[head[i]]), "mdj": r["MoneyDJ代號"],
                          "_k": (list(QUERY_BANKS).index(b), list(theme(b)).index(asset), RISK_LEVEL.get(str(r[head[i + 1]]), 99),
@@ -1309,7 +1410,8 @@ def load_query(xlsx: Path) -> tuple[list[dict], dict]:
     for f in sorted(unknown):
         log("查詢", f"新基金「{f}」不在資產類別對照表，暫歸「{guess_asset(f)}」；請確認並補進 ASSETS")
     meta = {"run": str(info.get("產生時間", ""))[:16], "ctbc": (re.search(r"\d{4}-\d\d-\d\d", str(info.get("中信清單來源", ""))) or [""])[0],
-            "failed": info.get("失敗的銀行", "無"), "div": max((x["date"] for x in rows), default="")}
+            "failed": info.get("失敗的銀行", "無"), "ctbc_gone": str(info.get("中信可能下架") or ""),
+            "ctbc_new": sum(x["bank"] == "中信" and x["risk"] == CTBC_NEW_RISK for x in rows), "div": max((x["date"] for x in rows), default="")}
     return rows, meta
 
 
@@ -1351,6 +1453,33 @@ def text_on(fill: str) -> str:
     return "111111" if fill == GOLD else "FFFFFF"
 
 
+CTBC_MAX_DAYS = 90  # 中信風險屬性超過這個天數就提醒更新
+
+
+def source_dates(meta: dict) -> list[list[str]]:
+    """各資料來源的抓取日期：[通路, 日期, 內容, 說明]；網頁與 Excel 共用。"""
+    run = meta["run"][:10]
+    dates, stale, out = meta.get("bank") or {}, meta.get("stale") or [], []
+    for b, name in QUERY_BANKS.items():
+        d, notes = dates.get(b) or run, []
+        if b in stale:
+            notes.append("最近一次未取得完整資料，沿用上次成功的版本")
+        if b == "中信" and meta.get("ctbc"):
+            old = (datetime.fromisoformat(run) - datetime.fromisoformat(meta["ctbc"])).days > CTBC_MAX_DAYS
+            notes.append(f"風險屬性為 {meta['ctbc']} 人工擷取" + (f"（已超過 {CTBC_MAX_DAYS} 天，待更新）" if old else ""))
+            if meta.get("ctbc_new"):
+                notes.append(f"新上架 {meta['ctbc_new']} 檔的風險屬性待確認")
+            if meta.get("ctbc_gone"):
+                notes.append(f"可能已下架，待確認：{meta['ctbc_gone']}")
+        note = "；".join(notes)
+        out.append([name, d, "上架清單、風險等級、下單代碼", note])
+    got = meta.get("got") or run
+    old = meta.get("got_old") or {}
+    out.append(["MoneyDJ", got, "基金名稱、配息頻率、配息率、配息紀錄",
+                f"{len(old)} 檔這次未取得，沿用 {min(old.values())} 起的資料" if old else ""])
+    return out
+
+
 def add_query_sheets(rows: list[dict], meta: dict, path: Path) -> None:
     from openpyxl import load_workbook
     from openpyxl.formatting.rule import FormulaRule
@@ -1359,6 +1488,7 @@ def add_query_sheets(rows: list[dict], meta: dict, path: Path) -> None:
 
     wb = load_workbook(path)
     q, d, o = wb.create_sheet("查詢", 0), wb.create_sheet("查詢資料", 1), wb.create_sheet("選項")
+    s = wb.create_sheet("抓取日期", 1)
     for ws in wb:
         ws.sheet_view.tabSelected = False
     wb.active = 0
@@ -1404,8 +1534,17 @@ def add_query_sheets(rows: list[dict], meta: dict, path: Path) -> None:
     o.column_dimensions["F"].width = 24
     o.sheet_state = "hidden"
 
+    s.append(["資料來源", "抓取日期", "內容", "說明"])
+    for rec in source_dates(meta):
+        s.append(rec)
+    for c in s[1]:
+        c.fill, c.font = black, white
+    for col, w in zip("ABCD", (14, 14, 40, 56)):
+        s.column_dimensions[col].width = w
+    s.freeze_panes = "A2"
+
     q.sheet_view.showGridLines = False
-    q["A1"] = "貝萊德境外基金　通路查詢"
+    q["A1"] = "貝萊德基金　通路查詢"
     q["A1"].font = Font(name="Microsoft JhengHei", bold=True, size=18)
     q["A2"] = "黃色格子用下拉選單選取；標的選單只列出符合左邊條件的標的，最多選 6 檔，全部留空 = 全部列出。標的變紅色 = 不符合目前條件"
     for i, (lab, val, col) in enumerate((("通路", "國泰世華", "A"), ("資產類別", "全部", "B"), ("收費", "後收", "C"), ("幣別", "全部", "D")), 3):
@@ -1425,8 +1564,12 @@ def add_query_sheets(rows: list[dict], meta: dict, path: Path) -> None:
             q.cell(i, 2).fill, q.cell(i, 2).border, q.cell(i, 1).font, q.cell(i, 2).font = fill("FFF3B0"), box, font, font
     q["A7"], q["B7"] = "符合檔數", f"=查詢資料!M{last}"
     top, most = 11, max(sum(1 for r in rows if r["bank"] == b) for b in QUERY_BANKS)
-    q.cell(9, 1, f"配息率：MoneyDJ 最新一筆（最新配息基準日 {meta['div']}）；資料抓取 {meta['run']}；中信清單 {meta['ctbc']}。"
-                 "基金配息率不代表基金報酬率，且過去配息率不代表未來配息率。").font = Font(name="Microsoft JhengHei", size=9, color="595959")
+    small = Font(name="Microsoft JhengHei", size=9, color="595959")
+    n_src = len(QUERY_BANKS) + 2
+    look = lambda col: f"INDEX(抓取日期!${col}$2:${col}${n_src},MATCH($B$3,抓取日期!$A$2:$A${n_src},0))"  # noqa: E731
+    q.cell(9, 1, f'=$B$3&"上架清單、風險等級抓取日："&{look("B")}&IF({look("D")}="","","（"&{look("D")}&"）")'
+                 f'&"；MoneyDJ 配息率抓取日：{meta.get("got") or meta["run"][:10]}，最新配息基準日 {meta["div"]}"').font = small
+    q.cell(10, 1, "各通路的抓取日期見「抓取日期」工作表。基金配息率不代表基金報酬率，且過去配息率不代表未來配息率。").font = small
     for j, h in enumerate(("資產類別", "基金名稱", "年化配息率", "風險等級", "下單代碼", "配息基準日"), 1):
         c = q.cell(top, j, h)
         c.fill, c.font, c.alignment, c.border = black, white, mid, box
@@ -1468,14 +1611,20 @@ def write_query_html(rows: list[dict], meta: dict, path: Path, hist: dict | None
             "counter": COUNTER_URL,
             "div": {c: h for c, h in (hist or {}).items() if c in {r["mdj"] for r in rows}},
             "order": {b: list(dict.fromkeys(f for _, f in sorted((r["_k"][4], r["fund"]) for r in rows if r["bank"] == b))) for b in QUERY_BANKS},
-            "level": RISK_LEVEL, "fill": RISK_FILL, "rows": [[r[k] for k in keys] for r in rows]}
+            "src": source_dates(meta), "level": RISK_LEVEL, "fill": RISK_FILL, "rows": [[r[k] for k in keys] for r in rows]}
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     path.write_text(QUERY_HTML.replace("/*DATA*/null", blob), "utf-8")
 
 
 QUERY_HTML = r'''<!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><title>貝萊德境外基金通路查詢</title>
-<meta name="claude:search" content="依銀行通路查詢貝萊德境外基金的頁面。選擇銀行與標的後，列出基金名稱、年化配息率、風險等級與下單代碼，表格可整張複製。">
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>貝萊德基金通路查詢｜配息率、風險等級、下單代碼</title>
+<meta name="description" content="依銀行與證券通路查詢貝萊德基金的年化配息率、風險等級與下單代碼，涵蓋 12 家通路，每個工作日更新。非官方網站。">
+<meta property="og:type" content="website"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="貝萊德基金通路查詢">
+<meta property="og:description" content="依銀行與證券通路查詢貝萊德基金的年化配息率、風險等級與下單代碼，涵蓋 12 家通路，每個工作日更新。非官方網站。">
+<meta property="og:url" content="https://toooooooommyccccc05.github.io/fund-query/"><link rel="canonical" href="https://toooooooommyccccc05.github.io/fund-query/">
+<meta name="twitter:card" content="summary"><meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6'/%3E%3Cpath d='M7 24v-7h4v7zM14 24V8h4v16zM21 24V13h4v11z' fill='%23ffce00'/%3E%3C/svg%3E">
+<meta name="claude:search" content="依銀行與證券通路查詢貝萊德基金的頁面。選擇通路與標的後，列出基金名稱、年化配息率、風險等級與下單代碼，表格可整張複製。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#111;--sub:#555;--line:#c9c9c9;--soft:#f2f2f2;--on:#ffce00;--onink:#111}
@@ -1492,6 +1641,11 @@ button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:v
 :focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
 #banks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding-block:20px 14px}
 #banks button{font-size:17px;font-weight:700;min-height:54px;padding:6px 4px}
+/* 類別文字跟著捲動；字級 19px 粗體，白字在品牌色上符合大字對比 3:1 */
+.cat{position:sticky;top:10px;display:block;font-size:19px;padding:4px 0}
+.src{margin:0 0 10px;font-size:14px;color:var(--sub)}.src b{color:var(--ink)}.old{background:#fff3b0;color:#5c4300;border-radius:4px;padding:1px 6px}
+#dates{margin-top:28px}#dates h2{font-size:18px;margin:0 0 8px}#dates table{width:100%;border-collapse:collapse;font-size:14px}
+#dates th,#dates td{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}#dates thead th{background:var(--soft);border:0}#dates td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums}
 .f{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-bottom:18px}
 .f>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.f span{color:var(--sub);font-size:14px;margin-right:2px}
 select,input[type=search]{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 10px}
@@ -1506,32 +1660,44 @@ aside input[type=search]{width:100%;margin:8px 0}
 .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .bar h2{font-size:21px;margin:0}.bar div{display:flex;flex-wrap:wrap;gap:8px}
 #copy{background:#111111;color:#fff;border-color:#111111;font-weight:700}
-.scroll{overflow-x:auto}
 #t{width:100%;border-collapse:collapse;background:#fff;color:#111}
 #t tbody tr{cursor:pointer}
 .note{color:var(--sub);font-size:14px;margin:12px 0 0}
 .empty{padding:40px 16px;background:var(--soft);border-radius:8px;text-align:center}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#banks{grid-template-columns:repeat(4,minmax(0,1fr))}#funds{max-height:44vh}.w{padding-inline:14px}#t{min-width:620px}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#banks{grid-template-columns:repeat(4,minmax(0,1fr))}#funds{max-height:44vh}.w{padding-inline:14px}}
 .x{all:unset;cursor:pointer;display:block;padding-left:1.1em}.x::before{content:"▸";display:inline-block;width:1.1em;margin-left:-1.1em;color:#777}.x[aria-expanded=true]::before{content:"▾"}
 .x:focus-visible{outline:3px solid var(--on);outline-offset:2px}
 #out tr.d>td{border:1px solid #333;background:#f7f7f7;padding:10px 12px}#out tr.d p{margin:0 0 8px;font-size:14px;color:#333}
 .dv{max-height:340px;overflow:auto;border:1px solid var(--line);background:#fff}.dv table{width:100%;border-collapse:collapse;font-size:14px}
 .dv th{position:sticky;top:0;background:#333;color:#fff;padding:5px 8px;white-space:nowrap}.dv td{padding:4px 8px;text-align:center;border-top:1px solid #e3e3e3;white-space:nowrap;font-variant-numeric:tabular-nums}
+header .w{position:relative;padding-right:84px}#menu{position:absolute;right:20px;top:14px}
+#menu summary{list-style:none;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border-radius:6px;color:#fff}#menu summary::-webkit-details-marker{display:none}#menu summary:hover,#menu[open] summary{background:#333}
+#menu nav{position:absolute;right:0;top:50px;z-index:20;width:min(300px,calc(100vw - 28px));background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0004;overflow:hidden}
+#menu a{display:block;padding:12px 16px;color:#111;text-decoration:none;font-weight:700}#menu a+a{border-top:1px solid var(--line)}#menu a:hover{background:var(--soft)}#menu a[aria-current]{box-shadow:inset 5px 0 #ffce00}#menu small{display:block;color:var(--sub);font-weight:400;font-size:13px}
+@media(max-width:860px){#menu{right:14px;top:10px}header .w{padding-right:66px}}
 .hd{text-align:right}.hd p{margin:0}@media(max-width:860px){.hd{text-align:left}}
 .btn{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:6px;padding:6px 14px;color:var(--ink);text-decoration:none;white-space:nowrap}.btn:hover{background:var(--soft)}.btn:focus-visible{outline:3px solid var(--on);outline-offset:2px}
-</style></head><body>
-<header><div class="w"><h1>貝萊德境外基金通路查詢</h1><div class="hd"><p id="asof"></p><p id="cnt" hidden></p></div></div></header>
+@media(max-width:600px){#banks button{font-size:15px;padding:6px 2px}
+#t{table-layout:fixed}#t>thead th,#t>tbody>tr[data-c]>td{font-size:13px!important;padding:6px 4px!important;white-space:normal!important;overflow-wrap:anywhere}
+#t>thead th:nth-child(1){width:34px}#t>thead th:nth-child(3){width:58px}#t>thead th:nth-child(4){width:50px}#t>thead th:nth-child(5){width:78px}#t>tbody>tr[data-c]>td:last-child{font-size:12px!important;padding:6px 2px!important}
+.cat{writing-mode:vertical-rl;margin:auto;letter-spacing:.1em}#out tr.d>td{padding:8px 4px}.dv{overflow-x:auto}.dv table{font-size:11.5px}.dv th,.dv td{padding:4px 2px;white-space:normal}.dv td{white-space:nowrap}
+#dates th,#dates td{padding:6px 4px;font-size:13px}#dates tr>:nth-child(3){display:none}}
+</style></head><body><noscript><p style="padding:16px;background:#fff3b0">這個頁面需要開啟 JavaScript 才能查詢；也可以直接<a href="fund-query.xlsx">下載 Excel</a>。</p></noscript>
+<header><div class="w"><h1>貝萊德基金通路查詢</h1><div class="hd"><p id="asof"></p><p id="cnt" hidden></p></div>
+<details id="menu"><summary aria-label="選單" title="選單"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M0 1.5h22M0 9h22M0 16.5h22" stroke="currentColor" stroke-width="3"/></svg></summary>
+<nav aria-label="切換網站"><a href="./" aria-current="page">基金通路查詢<small>配息率、風險等級、下單代碼</small></a><a href="https://toooooooommyccccc05.github.io/fund-portfolio/">投資配置查詢<small>貝萊德官網資料：配置、參考指標、前十大持股</small></a></nav></details></div></header>
 <div class="w">
 <div id="banks" role="group" aria-label="選擇通路"></div>
 <div class="f"><div id="fee" role="group" aria-label="收費方式"><span>收費</span></div><div id="asset" role="group" aria-label="資產類別"><span>資產類別</span></div>
 <div><span><label for="cur">幣別</label></span><select id="cur"></select></div></div>
-<main><aside><details id="pick" open><summary>選擇標的 <span id="pn"></span></summary>
-<input type="search" id="q" placeholder="搜尋標的，例如：科技" aria-label="搜尋標的"><button id="clear">清除選取</button><div id="funds"></div></details></aside>
-<section><div class="bar"><h2 id="ttl"></h2><div><button id="sort" aria-pressed="false">配息率高到低</button><button id="copy">複製表格</button><a class="btn" href="fund-query.xlsx" download>下載 Excel</a></div></div>
-<div class="scroll" id="out"></div><p class="note" id="note"></p><p class="note">點任一列可展開最近的配息紀錄，再點一次收合。複製表格時不含展開的內容，可直接貼到 PowerPoint、Excel 或 Word。</p>
+<main><aside><input type="search" id="q" placeholder="搜尋標的、級別或下單代碼" aria-label="搜尋標的、級別或下單代碼"><details id="pick" open><summary>選擇標的 <span id="pn"></span></summary>
+<button id="clear">清除選取</button><div id="funds"></div></details></aside>
+<section><div class="bar"><h2 id="ttl" aria-live="polite"></h2><div><button id="sort" aria-pressed="false">配息率高到低</button><button id="copy">複製表格</button><a class="btn" href="fund-query.xlsx" download>下載 Excel</a></div></div>
+<p class="src" id="src"></p><div id="out"></div><p class="note" id="note"></p><p class="note">點任一列可展開最近的配息紀錄，再點一次收合。複製表格時不含展開的內容，可直接貼到 PowerPoint、Excel 或 Word。</p>
 <p class="note">基金配息率不代表基金報酬率，且過去配息率不代表未來配息率；基金淨值可能因市場因素而上下波動。下單前請以各銀行公告為準。</p>
 <p class="note">本網頁為個人整理的公開資料，非貝萊德或各銀行的官方網站，不構成投資建議。</p>
-<p class="note" id="cntn" hidden>線上人數為最近約 2 分半內開著本頁的瀏覽器數，累計人數為不重複的瀏覽器數，同一瀏覽器隔 30 分鐘以上再使用則人次加 1；只記錄隨機編號與時間，不記錄姓名或 IP。</p></section></main></div>
+<p class="note" id="cntn" hidden>線上人數為最近約 2 分半內開著本頁的瀏覽器數，累計人數為不重複的瀏覽器數，同一瀏覽器隔 30 分鐘以上再使用則人次加 1；只記錄隨機編號與時間，不記錄姓名或 IP。</p>
+<div id="dates"><h2>各資料來源的抓取日期</h2><table><thead><tr><th scope="col">來源</th><th scope="col">抓取日期</th><th scope="col">內容</th><th scope="col">說明</th></tr></thead><tbody id="dl"></tbody></table></div></section></main></div>
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),KEY='brfund1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1545,35 +1711,43 @@ const btns=(id,vals,key)=>{$(id).querySelectorAll('button').forEach(b=>b.remove(
 const base=()=>byFund(R.filter(r=>r.bank===S.bank&&(S.fee==='全部'||r.fee===S.fee)&&(S.asset==='全部'||r.asset===S.asset)&&(S.cur==='全部'||r.cur===S.cur)));
 // 收費選「全部」：同標的排一起，標的內後收在前，其餘維持風險低→高、級別小→大（sort 為穩定排序）
 const byFund=rows=>{if(S.fee!=='全部')return rows;const o=D.order[S.bank],t=Object.keys(D.theme[S.bank]),f=r=>r.fee==='後收'?0:1;return rows.sort((a,b)=>t.indexOf(a.asset)-t.indexOf(b.asset)||o.indexOf(a.fund)-o.indexOf(b.fund)||f(a)-f(b))};
-function funds(){const rows=base(),q=$('q').value.trim().toLowerCase(),pick=S.pick[S.bank]||[],m=new Map();
- for(const r of rows){if(q&&!r.fund.toLowerCase().includes(q))continue;const k=r.asset;if(!m.has(k))m.set(k,new Map());m.get(k).set(r.fund,(m.get(k).get(r.fund)||0)+1)}
+const norm=s=>s.normalize('NFKC').toLowerCase();
+// 搜尋：空白分隔的每個詞都要出現在名稱、級別、幣別、下單代碼或 MoneyDJ 代號
+const hit=()=>{const w=norm($('q').value).split(/\s+/).filter(Boolean);return r=>{const h=norm([r.name,r.fund,r.cls,r.code,r.mdj].join(' '));return w.every(x=>h.includes(x))}};
+function funds(){const rows=base().filter(hit()),pick=S.pick[S.bank]||[],m=new Map();
+ for(const r of rows){const k=r.asset;if(!m.has(k))m.set(k,new Map());m.get(k).set(r.fund,(m.get(k).get(r.fund)||0)+1)}
  $('funds').innerHTML=[...m].map(([a,f])=>`<h3>${esc(a)}</h3>`+[...f].map(([n,c])=>`<label><input type="checkbox" value="${esc(n)}"${pick.includes(n)?' checked':''}>${esc(n)}<i>${c}</i></label>`).join('')).join('')||'<p>沒有符合的標的</p>';
  $('pn').textContent=pick.length?`（已選 ${pick.length}）`:'（未選＝全部）'}
 function detail(r){const d=D.div[r.mdj],u='https://www.moneydj.com/funddj/yp/'+(/^AC/i.test(r.mdj)?'funddividend':'wb05')+'.djhtm?a='+encodeURIComponent(r.mdj),a=`<a href="${u}" target="_blank" rel="noopener">MoneyDJ 配息頁</a>`;
  if(!d||!d.length)return `<p>${r.rate==null&&!r.miss?'MoneyDJ 沒有這檔的配息紀錄（多為累積型）。':'目前沒有這檔的配息明細。'}${a}</p>`;
- return `<p>最近 ${d.length} 筆配息（${esc(d.at(-1)[0])} 至 ${esc(d[0][0])}），${esc(r.cur)}計價。來源：${a}</p><div class="dv" tabindex="0"><table><thead><tr>${['配息基準日','除息日','發放日','每單位配息','年化配息率'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${d.map(x=>`<tr>${x.map((v,i)=>`<td>${esc(v||'-')}${i===4&&v?'%':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
-function table(){const pick=S.pick[S.bank]||[];let rows=base().filter(r=>!pick.length||pick.includes(r.fund));
+ return `<p>資料抓取日 ${esc((D.meta.got_old||{})[r.mdj]||D.meta.got)}。最近 ${d.length} 筆配息（${esc(d.at(-1)[0])} 至 ${esc(d[0][0])}），${esc(r.cur)}計價。來源：${a}</p><div class="dv" tabindex="0"><table><thead><tr>${['配息基準日','除息日','發放日','每單位配息','年化配息率'].map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${d.map(x=>`<tr>${x.map((v,i)=>`<td>${esc(v||'-')}${i===4&&v?'%':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function table(){const pick=S.pick[S.bank]||[];let rows=base().filter(pick.length?r=>pick.includes(r.fund):hit());
  const th=D.theme[S.bank],order=Object.keys(th);if(S.sort)rows=[...rows].sort((a,b)=>order.indexOf(a.asset)-order.indexOf(b.asset)||(b.rate??-1)-(a.rate??-1));
- const bn=D.banks.find(b=>b[0]===S.bank)[1];$('ttl').textContent=`${bn}　${rows.length} 檔`;
- if(!rows.length){$('out').innerHTML='<p class="empty">目前條件下沒有基金。請改收費、資產類別或幣別，或按「清除選取」。</p>';return}
+ const bn=D.banks.find(b=>b[0]===S.bank)[1],sr=D.src.find(x=>x[0]===bn),mj=D.src.at(-1);
+ $('src').innerHTML=`上架清單、風險等級抓取日 <b>${esc(sr[1])}</b>${sr[3]?` <span class="old">${esc(sr[3])}</span>`:''}　配息率抓取日 <b>${esc(mj[1])}</b>`;$('ttl').textContent=`${bn}　${rows.length} 檔`;
+ if(!rows.length){$('out').innerHTML='<p class="empty">目前條件下沒有基金。請改搜尋文字、收費、資產類別或幣別，或按「清除選取」。</p>';return}
  const c='border:1px solid #333;padding:5px 8px;font-weight:bold;font-size:15px;',h=c+'background:#000000;color:#ffffff;text-align:center;white-space:nowrap;';
  const sub={後收:' (皆為後收級別)',前收:' (皆為前收級別)'}[S.fee]||'',rl=['國泰','中信'].includes(S.bank)?'風險屬性':'風險等級';
- let s=`<table id="t"><thead><tr>${['資產類別','基金名稱'+sub,'年化配息率',rl,'下單代碼'].map(x=>`<th style="${h}">${x}</th>`).join('')}</tr></thead><tbody>`,prev='';
+ let s=`<table id="t"><thead><tr>${['資產類別','基金名稱'+sub,'年化配息率',rl,'下單代碼'].map(x=>`<th scope="col" style="${h}">${x}</th>`).join('')}</tr></thead><tbody>`,prev='';
  for(const r of rows){const o=!plain&&OPEN.has(key(r)),y='background:#ffffff;',k=c+'color:#111111;text-align:center;white-space:nowrap;';
-  s+=`<tr data-c="${esc(r.code)}">`;if(r.asset!==prev){s+=`<td rowspan="${rows.filter(x=>x.asset===r.asset).reduce((n,x)=>n+1+(!plain&&OPEN.has(key(x))),0)}" style="${c}background:#${th[r.asset][0]};color:#${th[r.asset][1]};text-align:center;white-space:nowrap">${esc(r.asset)}</td>`;prev=r.asset}
+  s+=`<tr data-c="${esc(r.code)}">`;if(r.asset!==prev){s+=`<td rowspan="${rows.filter(x=>x.asset===r.asset).reduce((n,x)=>n+1+(!plain&&OPEN.has(key(x))),0)}" style="${c}background:#${th[r.asset][0]};color:#${th[r.asset][1]};text-align:center;white-space:nowrap${plain?'':';vertical-align:top'}">${plain?esc(r.asset):`<span class="cat">${esc(r.asset)}</span>`}</td>`;prev=r.asset}
   s+=`<td style="${c}color:#111111;${y}">${plain?esc(r.name):`<button class="x" aria-expanded="${o}">${esc(r.name)}</button>`}</td><td style="${k}${y}">${r.miss?'未抓到':r.rate==null?'-':r.rate.toFixed(2)+'%'}</td><td style="${k}background:#${D.fill[D.level[r.risk]]||'ffffff'}">${esc(r.risk)}</td><td style="${k}background:#ffffff">${esc(r.code)}</td></tr>`;if(o)s+=`<tr class="d"><td colspan="4">${detail(r)}</td></tr>`}
  $('out').innerHTML=s+'</tbody></table>';
  const ds=[...new Set(rows.filter(r=>r.date).map(r=>r.date))].sort();
- $('note').textContent=`資料來源：MoneyDJ、${bn}網站。`+(ds.length?`配息基準日 ${ds.length>1?ds[0]+' 至 '+ds.at(-1):ds[0]}。`:'')+(S.bank==='中信'&&D.meta.ctbc?`中信上架清單與風險屬性為 ${D.meta.ctbc} 的版本。`:'')+(D.meta.bank&&D.meta.bank[S.bank]?`${bn}資料抓取日 ${D.meta.bank[S.bank]}。`:'')+(D.meta.stale&&D.meta.stale.includes(S.bank)?'（最近一次更新未取得此通路，沿用上次成功的資料）':'')}
+ $('note').textContent=`資料來源：MoneyDJ、${bn}網站。`+(ds.length?`配息基準日 ${ds.length>1?ds[0]+' 至 '+ds.at(-1):ds[0]}。`:'')}
 function draw(){if(S.asset!=='全部'&&!R.some(r=>r.bank===S.bank&&r.asset===S.asset))S.asset='全部';btns('banks',D.banks,'bank');btns('fee',[['後收','後收 (B)'],['前收','前收 (A)'],['全部','全部']],'fee');btns('asset',[['全部','全部'],...Object.keys(D.theme[S.bank]).filter(a=>R.some(r=>r.bank===S.bank&&r.asset===a)).map(a=>[a,a])],'asset');$('cur').value=S.cur;$('sort').setAttribute('aria-pressed',S.sort);funds();table();save()}
 $('cur').innerHTML=['全部',...D.curs].map(c=>`<option>${c}</option>`).join('');
-$('cur').onchange=e=>{S.cur=e.target.value;draw()};$('q').oninput=funds;$('sort').onclick=()=>{S.sort=!S.sort;draw()};
+$('cur').onchange=e=>{S.cur=e.target.value;draw()};$('q').oninput=()=>{funds();table()};$('sort').onclick=()=>{S.sort=!S.sort;draw()};
 $('clear').onclick=()=>{S.pick[S.bank]=[];$('q').value='';draw()};
 $('funds').onchange=e=>{toggle(S.pick,e.target.value);const n=(S.pick[S.bank]||[]).length;$('pn').textContent=n?`（已選 ${n}）`:'（未選＝全部）';table();save()};
 $('out').onclick=e=>{const t=e.target.closest('tr[data-c]');if(t&&!String(getSelection())){const k=S.bank+t.dataset.c;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);table();if(e.target.closest('.x'))$('out').querySelector(`tr[data-c="${CSS.escape(t.dataset.c)}"] .x`)?.focus({preventScroll:true})}};
 $('copy').onclick=()=>{if(!$('t'))return;plain=true;table();const t=$('t');const s=getSelection(),r=document.createRange();r.selectNode(t);s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(e){}s.removeAllRanges();plain=false;table();$('copy').textContent=ok?'已複製':'請改用選取後複製';setTimeout(()=>$('copy').textContent='複製表格',1800)};
+$('dl').innerHTML=D.src.map(([n,d,c,m])=>`<tr><th scope="row">${esc(n)}</th><td>${esc(d)}</td><td>${esc(c)}</td><td>${m?`<span class="old">${esc(m)}</span>`:'每個工作日自動抓取'}</td></tr>`).join('');
 $('asof').textContent=`資料更新 ${D.meta.run}，最新配息基準日 ${D.meta.div}`;
 if(innerWidth<861)$('pick').open=false;
+// 選單：點外面或按 Esc 收起
+document.addEventListener('click',e=>{if(!$('menu').contains(e.target))$('menu').open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menu').open){$('menu').open=false;$('menu').querySelector('summary').focus()}});
 draw();
 if(D.counter){let id;try{id=localStorage.getItem('brfund-id');if(!/^[0-9a-f]{32}$/.test(id||'')){id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('brfund-id',id)}}catch(e){id=''}
  let t0=0;const beat=async()=>{if(document.hidden||!id||Date.now()-t0<55000)return;t0=Date.now();try{const r=await fetch(D.counter,{method:'POST',body:id});if(!r.ok)throw 0;const j=await r.json();$('cnt').textContent=`目前線上 ${j.online} 人・累計 ${j.total} 人${j.visits?`・${j.visits} 人次`:''}`;$('cnt').hidden=$('cntn').hidden=false}catch(e){$('cnt').hidden=$('cntn').hidden=true}};
@@ -1590,7 +1764,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--cache-hours", type=float, default=20,
                     help="明細頁快取有效小時數（預設 20；0 = 不用快取，全部重抓）")
     ap.add_argument("--ctbc-json", help="中信清單 JSON（依 SOP 由瀏覽器擷取）；不給則用內建快照")
+    ap.add_argument("--ctbc-state", help="中信自動偵測的紀錄檔（JSON，會更新）；預設放在快取資料夾")
     ap.add_argument("--ctbc-live", action="store_true", help="先嘗試用 Playwright 抓中信清單（目前會被網站擋）")
+    ap.add_argument("--known", help="元大證券已核對代號的紀錄檔（JSON，會更新）；預設放在快取資料夾")
     ap.add_argument("--no-dividend", action="store_true", help="不抓 MoneyDJ 配息（配息基準日、年化配息率%%）")
     ap.add_argument("--no-auto-install", action="store_true", help="缺套件時不要自動 pip install")
     if argv is None and IN_NOTEBOOK:  # 貼進 Colab/Jupyter 儲存格：不讀 kernel 的命令列參數
@@ -1609,13 +1785,15 @@ def main(argv: list[str] | None = None) -> None:
     http = Http(Path(args.cache_dir), args.cache_hours)
     log("start", f"v{VERSION}，銀行：{','.join(banks)}，快取 {args.cache_hours} 小時")
 
+    ctbc_path = Path(args.ctbc_state) if args.ctbc_state else Path(args.cache_dir) / "ctbc_state.json"
+    ctbc_state = json.loads(ctbc_path.read_text("utf-8")) if ctbc_path.exists() else {}
     tasks = {
         "cathay": lambda: run_cathay(http),
         "taishin": lambda: run_taishin(http),
         "fubon": lambda: run_fubon(http, auto),
         "yuanta": lambda: run_yuanta(http),
         "esun": lambda: run_esun(http),
-        "ctbc": lambda: run_ctbc(http, args.ctbc_json, args.ctbc_live, auto),
+        "ctbc": lambda: run_ctbc(http, args.ctbc_json, args.ctbc_live, auto, ctbc_state),
         "kgi": lambda: run_kgi(http),
         "sino": lambda: run_sino(http),
         "capital": lambda: run_capital(http),
@@ -1642,9 +1820,14 @@ def main(argv: list[str] | None = None) -> None:
                 errors[k] = str(e)
                 log(names[k], f"失敗：{e}")
 
+    if "ctbc" in bank_rows:
+        ctbc_path.write_text(json.dumps(ctbc_state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", "utf-8")
     master = {m["MoneyDJ代號"]: m for m in master_list}
     if "yuantasec" in bank_rows:
-        match_by_name(master, bank_rows["yuantasec"])
+        known_path = Path(args.known) if args.known else Path(args.cache_dir) / "yuantasec_known.json"
+        state = json.loads(known_path.read_text("utf-8")) if known_path.exists() else {}
+        match_by_name(master, bank_rows["yuantasec"], state)
+        known_path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", "utf-8")
     extend_master(http, master, {(r.get("MoneyDJ代號") or "").upper() for k, rows in bank_rows.items() for r in rows
                                  if k in DOMESTIC_BANKS or not (r.get("MoneyDJ代號") or "").upper().startswith("AC")})
 
@@ -1680,6 +1863,7 @@ def main(argv: list[str] | None = None) -> None:
                f"MoneyDJ 配息頁 {MONEYDJ_DIV.format('<MoneyDJ代號>')} 中「配息基準日」最新的一筆之配息基準日與年化配息率%；"
                f"抓取於 {started:%Y-%m-%d %H:%M}，無配息紀錄者留空")},
               {"項目": "中信清單來源", "內容": ctbc_src or "未執行"},
+              {"項目": "中信可能下架", "內容": "、".join(r["中信代號"] for r in bank_rows.get("ctbc", []) if r.get("狀態"))},
               {"項目": "特殊通路", "內容": f"同一銀行對到同代號時，名稱含 {CHANNEL_MARKERS} 者不列入，改用一般版"},
               {"項目": "失敗的銀行", "內容": "、".join(names[k] for k in errors) or "無"}]
 
@@ -1730,200 +1914,209 @@ def main(argv: list[str] | None = None) -> None:
 # ====================================================================== 中信內建快照
 # 中信網站擋自動化瀏覽器，清單改用一般瀏覽器擷取（方法見 SOP.md）。
 # 欄位順序：prodNo, prodName, prodRiskAttrName, valueCurName, dvdCycle
-CTBC_SNAPSHOT_DATE = "2026-11-03"
+CTBC_SNAPSHOT_DATE = "2026-12-23"
 CTBC_SNAPSHOT = r"""[
-["00300149", "貝萊德世界能源基金（總報酬）（穩定月配現）（美元）", "積極型", "美元", "1"],
-["00300150", "貝萊德世界健康科學基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
-["00300203", "貝萊德世界健康科學基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
-["00300126", "貝萊德全球智慧數據股票入息基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
-["00300200", "貝萊德世界黃金基金（總報酬）（穩定月配現）（美元）", "積極型", "美元", "1"],
-["00300155", "貝萊德全球智慧數據股票入息基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
-["00300201", "貝萊德世界黃金基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "積極型", "美元", "1"],
-["00300170", "貝萊德全球智慧數據股票入息基金Ｂ（穩定月配現）（日圓避險）（後收）", "穩健型", "日圓", "1"],
-["00300125", "貝萊德全球智慧數據股票入息基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
-["00300204", "貝萊德全球智慧數據股票入息基金（強化穩定月配現）（美元）", "穩健型", "美元", "1"],
-["00300205", "貝萊德全球智慧數據股票入息基金Ｂ（強化穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
-["00300169", "貝萊德全球智慧數據股票入息基金Ｂ（穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
-["00300145", "貝萊德全球智慧數據股票入息基金  （穩定配息）（月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
-["00300213", "貝萊德全球智慧數據股票入息基金（強化穩定月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
-["00300223", "貝萊德智慧數據收益成長基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
-["00300214", "貝萊德全球智慧數據股票入息基金Ｂ（強化穩定月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
-["00300171", "貝萊德全球智慧數據股票入息基金Ｂ（穩定月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
-["00300224", "貝萊德智慧數據收益成長基金Ｂ（穩定配息）（月配現）（日圓避險）（後收）", "穩健型", "日圓", "1"],
-["00300217", "貝萊德智慧數據收益成長基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
-["00300219", "貝萊德智慧數據收益成長基金（強化穩定月配現）（美元）", "穩健型", "美元", "1"],
-["00300220", "貝萊德智慧數據收益成長基金Ｂ（強化穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
-["00300218", "貝萊德智慧數據收益成長基金Ｂ（穩定配息）（月配現）（美元）（後收）", "穩健型", "美元", "1"],
-["00300141", "貝萊德ＥＳＧ社會責任多元資產基金（穩定配息）（月配現）（美元避險）", "穩健型", "美元", "1"],
-["00300146", "貝萊德ＥＳＧ社會責任多元資產基金（總報酬）（穩定月配現）（美元避險）", "穩健型", "美元", "1"],
-["00300165", "貝萊德ＥＳＧ社會責任多元資產基金Ｂ（總報酬）（穩定月配現）（美元避險）（後收）", "穩健型", "美元", "1"],
-["00300229", "貝萊德美國靈活股票基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
-["00300148", "貝萊德世界科技基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
-["00300230", "貝萊德美國靈活股票基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
-["00300228", "貝萊德美國靈活股票基金Ｂ（累積）（美元）（後收）", "成長型", "美元", " "],
-["00300202", "貝萊德世界科技基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
-["00300101", "貝萊德全球股票收益基金（穩定配息）（月配現）（澳幣避險）", "成長型", "澳幣", "1"],
-["00300088", "貝萊德全球股票收益基金（穩定配息）（月配現）（美元）", "成長型", "美元", "1"],
-["00300208", "貝萊德環球資產配置基金（強化穩定月配現）（日圓避險）", "成長型", "日圓", "1"],
-["00300209", "貝萊德環球資產配置基金Ｂ（強化穩定月配現）（日圓避險）（後收）", "成長型", "日圓", "1"],
-["00300100", "貝萊德環球企業債券基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
-["00300097", "貝萊德美元非投資等級債券基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
-["00300206", "貝萊德環球資產配置基金（強化穩定月配現）（美元）", "成長型", "美元", "1"],
-["00300188", "貝萊德多元收益成長基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
-["00300159", "貝萊德環球企業債券基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
-["00300163", "貝萊德環球資產配置基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
-["00300158", "貝萊德美元非投資等級債券基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
-["00300095", "貝萊德亞洲老虎債券基金（穩定配息）（月配現）（澳幣避險）", "成長型", "澳幣", "1"],
-["00300189", "貝萊德多元收益成長基金Ｂ（穩定配息）（月配現）（澳幣避險）（後收）", "穩健型", "澳幣", "1"],
-["00300207", "貝萊德環球資產配置基金Ｂ（強化穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
-["00300186", "貝萊德多元收益成長基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
-["00300164", "貝萊德環球資產配置基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
-["00300096", "貝萊德環球非投資等級債券基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
-["00300092", "貝萊德環球企業債券基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
-["00300173", "貝萊德美元非投資等級債券基金Ｂ（穩定月配現）（日圓避險）（後收）", "穩健型", "日圓", "1"],
-["00300180", "貝萊德多元收益成長基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
-["00300210", "貝萊德環球資產配置基金（強化穩定月配現）（南非幣避險）", "成長型", "南非幣", "1"],
-["00300182", "貝萊德多元收益成長基金（強化穩定月配現）（美元）", "穩健型", "美元", "1"],
-["00300080", "貝萊德美元非投資等級債券基金（月配現）（美元）", "穩健型", "美元", "1"],
-["00300187", "貝萊德多元收益成長基金Ｂ（穩定配息）（月配現）（日圓避險）（後收）", "穩健型", "日圓", "1"],
-["00300084", "貝萊德美元非投資等級債券基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
-["00300129", "貝萊德全球智慧數據股票入息基金（穩定配息）（月配現）（紐幣避險）", "穩健型", "紐西蘭幣", "1"],
-["00300160", "貝萊德環球企業債券基金（總報酬）（穩定月配現）（美元）", "穩健型", "美元", "1"],
-["00300161", "貝萊德美元非投資等級債券基金（總報酬）（穩定月配現）（美元）", "穩健型", "美元", "1"],
-["00300090", "貝萊德亞洲老虎債券基金（穩定配息）（月配現）（美元）", "成長型", "美元", "1"],
-["00300082", "貝萊德亞洲老虎債券基金（月配現）（美元）", "成長型", "美元", "1"],
-["00300177", "貝萊德環球企業債券基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
-["00300211", "貝萊德環球資產配置基金Ｂ（強化穩定月配現）（南非幣避險）（後收）", "成長型", "南非幣", "1"],
-["00300172", "貝萊德美元非投資等級債券基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
-["00300183", "貝萊德多元收益成長基金Ｂ（強化穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
-["00300181", "貝萊德多元收益成長基金Ｂ（穩定配息）（月配現）（美元）（後收）", "穩健型", "美元", "1"],
-["00300089", "貝萊德環球非投資等級債券基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
-["00300162", "貝萊德環球企業債券基金（總報酬）（穩定月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
-["00300098", "貝萊德新興市場債券基金（穩定配息）（月配現）（澳幣避險）", "成長型", "澳幣", "1"],
-["00300192", "貝萊德多元收益成長基金（強化穩定月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
-["00300190", "貝萊德多元收益成長基金（穩定配息）（月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
-["00300119", "貝萊德美元非投資等級債券基金（穩定配息）（月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
-["00300117", "貝萊德亞洲老虎債券基金（穩定配息）（月配現）（南非幣避險）", "成長型", "南非幣", "1"],
-["00300193", "貝萊德多元收益成長基金Ｂ（強化穩定月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
-["00300191", "貝萊德多元收益成長基金Ｂ（穩定配息）（月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
-["00300174", "貝萊德美元非投資等級債券基金Ｂ（穩定月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
-["00300083", "貝萊德新興市場債券基金（月配現）（美元）", "成長型", "美元", "1"],
-["00300118", "貝萊德環球非投資等級債券基金（穩定配息）（月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
-["00300091", "貝萊德新興市場債券基金（穩定配息）（月配現）（美元）", "成長型", "美元", "1"],
-["00300094", "貝萊德新興市場當地債券基金（月配現）（美元）", "成長型", "美元", "1"],
-["00300151", "貝萊德世界礦業基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
-["00300212", "貝萊德世界礦業基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
-["00300081", "貝萊德環球非投資等級債券基金（月配現）（歐元避險）", "穩健型", "歐元", "1"],
-["00300140", "貝萊德新興市場股票收益基金（穩定配息）（月配現）（美元）", "積極型", "美元", "1"],
-["00300154", "貝萊德新世代運輸基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
-["00300147", "貝萊德中國基金（總報酬）（穩定月配現）（美元）", "積極型", "美元", "1"],
-["00300226", "貝萊德世界金融基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
-["00300227", "貝萊德世界金融基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
-["00300114", "貝萊德環球債券特別時機基金（月配現）（美元）（在台未提供銷售）", "保守型", "美元", "1"],
-["00300130", "貝萊德世界能源基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
-["00300029", "貝萊德世界能源基金（累積）（美元）", "積極型", "美元", ""],
-["00300175", "貝萊德世界能源基金Ｂ（累積）（美元）（後收）", "積極型", "美元", ""],
+["00300053", "貝萊德印度基金（累積）（美元）", "積極型", "美元", ""],
 ["00300052", "貝萊德世界健康科學基金（累積）（美元）", "成長型", "美元", ""],
 ["00380052", "貝萊德世界健康科學基金（累積）（美元）（樂退ＧＯ）", "成長型", "美元", ""],
-["00300131", "貝萊德世界健康科學基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
+["00300150", "貝萊德世界健康科學基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
 ["00300176", "貝萊德世界健康科學基金Ｂ（累積）（美元）（後收）", "成長型", "美元", ""],
-["00300005", "貝萊德世界黃金基金（累積）（美元）", "積極型", "美元", ""],
-["00300166", "貝萊德世界黃金基金Ｂ（累積）（美元）（後收）", "積極型", "美元", ""],
-["00300043", "貝萊德世界黃金基金（累積）（歐元）", "成長型", "歐元", ""],
-["00300132", "貝萊德世界黃金基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
-["00300010", "貝萊德新興歐洲基金（累積）（歐元）", "非常積極型", "歐元", ""],
-["00300198", "貝萊德全球智慧數據股票入息基金（累積）（日圓避險）", "穩健型", "日圓", ""],
-["00300127", "貝萊德全球智慧數據股票入息基金（累積）（美元）", "穩健型", "美元", ""],
-["00300009", "貝萊德美國中型企業價值基金（累積）（美元）", "成長型", "美元", ""],
-["00300199", "貝萊德全球智慧數據股票入息基金Ｂ（累積）（日圓避險）（後收）", "穩健型", "日圓", ""],
-["00300197", "貝萊德全球智慧數據股票入息基金Ｂ（累積）（美元）（後收）", "穩健型", "美元", ""],
-["00300221", "貝萊德智慧數據收益成長基金（累積）（日圓避險）", "穩健型", "日圓", ""],
-["00300027", "貝萊德新興歐洲基金（累積）（美元）", "非常積極型", "美元", ""],
-["00300215", "貝萊德智慧數據收益成長基金（累積）（美元）", "穩健型", "美元", ""],
-["00300143", "貝萊德ＥＳＧ社會責任多元資產基金（累積）（南非幣避險）", "穩健型", "南非幣", ""],
-["00300222", "貝萊德智慧數據收益成長基金Ｂ（累積）（日圓避險）（後收）", "穩健型", "日圓", ""],
-["00300014", "貝萊德美國價值型基金（累積）（美元）", "成長型", "美元", ""],
-["00300216", "貝萊德智慧數據收益成長基金Ｂ（累積）（美元）（後收）", "穩健型", "美元", ""],
-["00300056", "貝萊德ＥＳＧ社會責任多元資產基金（累積）（美元避險）", "穩健型", "美元", ""],
-["00300142", "貝萊德ＥＳＧ社會責任多元資產基金（累積）（澳幣避險）", "穩健型", "澳幣", ""],
-["00300102", "貝萊德智慧數據環球小型企業基金（累積）（美元）", "成長型", "美元", ""],
-["00300138", "貝萊德智慧數據環球小型企業基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
-["00300023", "貝萊德美元儲備基金（累積）（美元）", "保守型", "美元", ""],
-["00300008", "貝萊德日本特別時機基金（累積）（美元）", "成長型", "美元", ""],
-["00300196", "貝萊德日本特別時機基金（累積）（日圓）", "穩健型", "日圓", ""],
-["00300047", "貝萊德環球動力股票基金（累積）（美元）", "成長型", "美元", ""],
-["00300004", "貝萊德日本特別時機基金（累積）（美元避險）", "穩健型", "美元", ""],
-["00300128", "貝萊德全球智慧數據股票入息基金（累積）（歐元避險）", "穩健型", "歐元", ""],
-["00300019", "貝萊德美元優質債券基金（累積）（美元）", "成長型", "美元", ""],
-["00300053", "貝萊德印度基金（累積）（美元）", "積極型", "美元", ""],
-["00300020", "貝萊德環球政府債券基金（累積）（美元）", "穩健型", "美元", ""],
-["00300033", "貝萊德美國靈活股票基金（累積）（美元）", "成長型", "美元", ""],
-["00300121", "貝萊德歐洲價值型基金（累積）（美元避險）", "成長型", "美元", ""],
-["00300028", "貝萊德環球資產配置基金（累積）（美元）", "成長型", "美元", ""],
-["00300061", "貝萊德全球股票收益基金（累積）（美元）", "成長型", "美元", ""],
-["00300059", "貝萊德環球資產配置基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
-["00300011", "貝萊德世界礦業基金（累積）（美元）", "成長型", "美元", ""],
-["00300063", "貝萊德環球企業債券基金（累積）（美元）", "穩健型", "美元", ""],
-["00300122", "貝萊德歐洲基金（累積）（美元避險）", "成長型", "美元", ""],
-["00300178", "貝萊德多元收益成長基金（累積）（美元）", "穩健型", "美元", ""],
-["00300036", "貝萊德亞洲老虎債券基金（累積）（美元）", "成長型", "美元", ""],
-["00300184", "貝萊德多元收益成長基金（累積）（日圓避險）", "穩健型", "日圓", ""],
-["00300167", "貝萊德世界礦業基金Ｂ（累積）（美元）（後收）", "成長型", "美元", ""],
-["00300060", "貝萊德美元非投資等級債券基金（累積）（美元）", "穩健型", "美元", ""],
-["00300135", "貝萊德美元非投資等級債券基金（累積）（澳幣避險）", "穩健型", "澳幣", ""],
-["00300042", "貝萊德環球資產配置基金（累積）（歐元）", "成長型", "歐元", ""],
-["00300185", "貝萊德多元收益成長基金Ｂ（累積）（日圓避險）（後收）", "穩健型", "日圓", ""],
-["00300133", "貝萊德世界礦業基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
-["00300179", "貝萊德多元收益成長基金Ｂ（累積）（美元）（後收）", "穩健型", "美元", ""],
-["00300041", "貝萊德世界礦業基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300203", "貝萊德世界健康科學基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
 ["00300123", "貝萊德歐元優質債券基金（累積）（美元避險）", "成長型", "美元", ""],
-["00300013", "貝萊德ＥＳＧ社會責任多元資產基金（累積）（歐元）", "穩健型", "歐元", ""],
-["00300062", "貝萊德環球非投資等級債券基金（累積）（美元）", "穩健型", "美元", ""],
-["00390001", "貝萊德新興市場債券基金Ｄ２（累積）（美元）（限機構法人投資）", "成長型", "美元", ""],
-["00300055", "貝萊德新興市場債券基金（累積）（美元）", "成長型", "美元", ""],
-["00390002", "貝萊德日本靈活股票基金Ｄ２（累積）（美元）（限機構法人投資）", "成長型", "美元", ""],
-["00300110", "貝萊德日本靈活股票基金（累積）（美元）", "成長型", "美元", ""],
+["00300020", "貝萊德環球政府債券基金（累積）（美元）", "穩健型", "美元", ""],
+["00300023", "貝萊德美元儲備基金（累積）（美元）", "保守型", "美元", ""],
+["00300009", "貝萊德美國中型企業價值基金（累積）（美元）", "成長型", "美元", ""],
+["00300121", "貝萊德歐洲價值型基金（累積）（美元避險）", "成長型", "美元", ""],
+["00300019", "貝萊德美元優質債券基金（累積）（美元）", "成長型", "美元", ""],
+["00300029", "貝萊德世界能源基金（累積）（美元）", "積極型", "美元", ""],
+["00300149", "貝萊德世界能源基金（總報酬）（穩定月配現）（美元）", "積極型", "美元", "1"],
+["00300235", "貝萊德環球債券機會基金（強化穩定月配現）（美元）", "穩健型", "美元", "1"],
+["00300160", "貝萊德環球企業債券基金（總報酬）（穩定月配現）（美元）", "穩健型", "美元", "1"],
+["00300113", "貝萊德環球債券機會基金（累積）（美元）", "穩健型", "美元", ""],
+["00300175", "貝萊德世界能源基金Ｂ（累積）（美元）（後收）", "積極型", "美元", ""],
+["00300233", "貝萊德環球債券機會基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
+["00300063", "貝萊德環球企業債券基金（累積）（美元）", "穩健型", "美元", ""],
+["00300092", "貝萊德環球企業債券基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
+["00300010", "貝萊德新興歐洲基金（累積）（歐元）", "非常積極型", "歐元", ""],
+["00300232", "貝萊德環球債券機會基金Ｂ（累積）（美元）（後收）", "穩健型", "美元", ""],
+["00300177", "貝萊德環球企業債券基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300236", "貝萊德環球債券機會基金Ｂ（強化穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300234", "貝萊德環球債券機會基金Ｂ（穩定配息）（月配現）（美元）（後收）", "穩健型", "美元", "1"],
 ["00300124", "貝萊德歐洲多元增長股票基金（累積）（美元避險）（原名：貝萊德歐洲特別時機基金）", "成長型", "美元", ""],
-["00300103", "貝萊德日本靈活股票基金（累積）（日圓）", "穩健型", "日圓", ""],
+["00300014", "貝萊德美國價值型基金（累積）（美元）", "成長型", "美元", ""],
+["00300084", "貝萊德美元非投資等級債券基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
+["00300080", "貝萊德美元非投資等級債券基金（月配現）（美元）", "穩健型", "美元", "1"],
+["00300060", "貝萊德美元非投資等級債券基金（累積）（美元）", "穩健型", "美元", ""],
+["00300161", "貝萊德美元非投資等級債券基金（總報酬）（穩定月配現）（美元）", "穩健型", "美元", "1"],
+["00300027", "貝萊德新興歐洲基金（累積）（美元）", "非常積極型", "美元", ""],
+["00300082", "貝萊德亞洲老虎債券基金（月配現）（美元）", "成長型", "美元", "1"],
+["00300036", "貝萊德亞洲老虎債券基金（累積）（美元）", "成長型", "美元", ""],
+["00300172", "貝萊德美元非投資等級債券基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300090", "貝萊德亞洲老虎債券基金（穩定配息）（月配現）（美元）", "成長型", "美元", "1"],
+["00300056", "貝萊德ＥＳＧ社會責任多元資產基金（累積）（美元避險）", "穩健型", "美元", ""],
+["00300146", "貝萊德ＥＳＧ社會責任多元資產基金（總報酬）（穩定月配現）（美元避險）", "穩健型", "美元", "1"],
+["00300141", "貝萊德ＥＳＧ社會責任多元資產基金（穩定配息）（月配現）（美元避險）", "穩健型", "美元", "1"],
+["00300089", "貝萊德環球非投資等級債券基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
+["00300165", "貝萊德ＥＳＧ社會責任多元資產基金Ｂ（總報酬）（穩定月配現）（美元避險）（後收）", "穩健型", "美元", "1"],
+["00300062", "貝萊德環球非投資等級債券基金（累積）（美元）", "穩健型", "美元", ""],
+["00300217", "貝萊德智慧數據收益成長基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
+["00300215", "貝萊德智慧數據收益成長基金（累積）（美元）", "穩健型", "美元", ""],
+["00300219", "貝萊德智慧數據收益成長基金（強化穩定月配現）（美元）", "穩健型", "美元", "1"],
+["00300218", "貝萊德智慧數據收益成長基金Ｂ（穩定配息）（月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300220", "貝萊德智慧數據收益成長基金Ｂ（強化穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300216", "貝萊德智慧數據收益成長基金Ｂ（累積）（美元）（後收）", "穩健型", "美元", ""],
+["00300122", "貝萊德歐洲基金（累積）（美元避險）", "成長型", "美元", ""],
+["00390001", "貝萊德新興市場債券基金Ｄ２（累積）（美元）（限機構法人投資）", "成長型", "美元", ""],
+["00300091", "貝萊德新興市場債券基金（穩定配息）（月配現）（美元）", "成長型", "美元", "1"],
+["00300083", "貝萊德新興市場債券基金（月配現）（美元）", "成長型", "美元", "1"],
+["00300159", "貝萊德環球企業債券基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
+["00300055", "貝萊德新興市場債券基金（累積）（美元）", "成長型", "美元", ""],
+["00300127", "貝萊德全球智慧數據股票入息基金（累積）（美元）", "穩健型", "美元", ""],
+["00300125", "貝萊德全球智慧數據股票入息基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
+["00300204", "貝萊德全球智慧數據股票入息基金（強化穩定月配現）（美元）", "穩健型", "美元", "1"],
+["00300131", "貝萊德世界健康科學基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
+["00300197", "貝萊德全球智慧數據股票入息基金Ｂ（累積）（美元）（後收）", "穩健型", "美元", ""],
+["00300169", "貝萊德全球智慧數據股票入息基金Ｂ（穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300205", "貝萊德全球智慧數據股票入息基金Ｂ（強化穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300158", "貝萊德美元非投資等級債券基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
+["00300178", "貝萊德多元收益成長基金（累積）（美元）", "穩健型", "美元", ""],
+["00300180", "貝萊德多元收益成長基金（穩定配息）（月配現）（美元）", "穩健型", "美元", "1"],
+["00300173", "貝萊德美元非投資等級債券基金Ｂ（穩定月配現）（日圓避險）（後收）", "穩健型", "日圓", "1"],
+["00300183", "貝萊德多元收益成長基金Ｂ（強化穩定月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300181", "貝萊德多元收益成長基金Ｂ（穩定配息）（月配現）（美元）（後收）", "穩健型", "美元", "1"],
+["00300179", "貝萊德多元收益成長基金Ｂ（累積）（美元）（後收）", "穩健型", "美元", ""],
+["00300094", "貝萊德新興市場當地債券基金（月配現）（美元）", "成長型", "美元", "1"],
 ["00300049", "貝萊德新興市場當地債券基金（累積）（美元）", "成長型", "美元", ""],
 ["00300104", "貝萊德日本靈活股票基金（累積）（美元避險）", "穩健型", "美元", ""],
+["00300206", "貝萊德環球資產配置基金（強化穩定月配現）（美元）", "成長型", "美元", "1"],
+["00300182", "貝萊德多元收益成長基金（強化穩定月配現）（美元）", "穩健型", "美元", "1"],
+["00300042", "貝萊德環球資產配置基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300028", "貝萊德環球資產配置基金（累積）（美元）", "成長型", "美元", ""],
+["00300163", "貝萊德環球資產配置基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
+["00300102", "貝萊德智慧數據環球小型企業基金（累積）（美元）", "成長型", "美元", ""],
+["00300021", "貝萊德歐元優質債券基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300024", "貝萊德歐元優質債券基金（累積）（美元）", "成長型", "美元", ""],
+["00300207", "貝萊德環球資產配置基金Ｂ（強化穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
+["00300229", "貝萊德美國靈活股票基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
+["00300033", "貝萊德美國靈活股票基金（累積）（美元）", "成長型", "美元", ""],
+["00300237", "貝萊德環球資產配置基金Ｂ（累積）（美元）（後收）", "成長型", "美元", ""],
+["00300164", "貝萊德環球資產配置基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
+["00300221", "貝萊德智慧數據收益成長基金（累積）（日圓避險）", "穩健型", "日圓", ""],
+["00300223", "貝萊德智慧數據收益成長基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
+["00300228", "貝萊德美國靈活股票基金Ｂ（累積）（美元）（後收）", "成長型", "美元", ""],
+["00300230", "貝萊德美國靈活股票基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
+["00300224", "貝萊德智慧數據收益成長基金Ｂ（穩定配息）（月配現）（日圓避險）（後收）", "穩健型", "日圓", "1"],
+["00300222", "貝萊德智慧數據收益成長基金Ｂ（累積）（日圓避險）（後收）", "穩健型", "日圓", ""],
+["00300004", "貝萊德日本特別時機基金（累積）（美元避險）", "穩健型", "美元", ""],
+["00300015", "貝萊德歐洲價值型基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300026", "貝萊德歐洲價值型基金（累積）（美元）", "成長型", "美元", ""],
+["00300155", "貝萊德全球智慧數據股票入息基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
+["00300198", "貝萊德全球智慧數據股票入息基金（累積）（日圓避險）", "穩健型", "日圓", ""],
+["00300170", "貝萊德全球智慧數據股票入息基金Ｂ（穩定月配現）（日圓避險）（後收）", "穩健型", "日圓", "1"],
+["00300111", "貝萊德歐洲多元增長股票基金（累積）（歐元）（原名：貝萊德歐洲特別時機基金）", "成長型", "歐元", ""],
+["00300112", "貝萊德歐洲多元增長股票基金（累積）（美元）（原名：貝萊德歐洲特別時機基金）", "成長型", "美元", ""],
+["00300199", "貝萊德全球智慧數據股票入息基金Ｂ（累積）（日圓避險）（後收）", "穩健型", "日圓", ""],
+["00300047", "貝萊德環球動力股票基金（累積）（美元）", "成長型", "美元", ""],
+["00300184", "貝萊德多元收益成長基金（累積）（日圓避險）", "穩健型", "日圓", ""],
+["00300186", "貝萊德多元收益成長基金（穩定配息）（月配現）（日圓避險）", "穩健型", "日圓", "1"],
+["00300013", "貝萊德ＥＳＧ社會責任多元資產基金（累積）（歐元）", "穩健型", "歐元", ""],
+["00300187", "貝萊德多元收益成長基金Ｂ（穩定配息）（月配現）（日圓避險）（後收）", "穩健型", "日圓", "1"],
+["00300185", "貝萊德多元收益成長基金Ｂ（累積）（日圓避險）（後收）", "穩健型", "日圓", ""],
+["00300103", "貝萊德日本靈活股票基金（累積）（日圓）", "穩健型", "日圓", ""],
+["00300081", "貝萊德環球非投資等級債券基金（月配現）（歐元避險）", "穩健型", "歐元", "1"],
+["00300130", "貝萊德世界能源基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
+["00300100", "貝萊德環球企業債券基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
+["00300208", "貝萊德環球資產配置基金（強化穩定月配現）（日圓避險）", "成長型", "日圓", "1"],
+["00300162", "貝萊德環球企業債券基金（總報酬）（穩定月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
+["00300238", "貝萊德環球資產配置基金（累積）（日圓避險）", "成長型", "日圓", ""],
+["00300007", "貝萊德環球前瞻股票基金（累積）（美元）", "成長型", "美元", ""],
+["00300239", "貝萊德環球資產配置基金Ｂ（累積）（日圓避險）（後收）", "成長型", "日圓", ""],
+["00300209", "貝萊德環球資產配置基金Ｂ（強化穩定月配現）（日圓避險）（後收）", "成長型", "日圓", "1"],
+["00390002", "貝萊德日本靈活股票基金Ｄ２（累積）（美元）（限機構法人投資）", "成長型", "美元", ""],
+["00300196", "貝萊德日本特別時機基金（累積）（日圓）", "穩健型", "日圓", ""],
+["00300110", "貝萊德日本靈活股票基金（累積）（美元）", "成長型", "美元", ""],
+["00300119", "貝萊德美元非投資等級債券基金（穩定配息）（月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
+["00300030", "貝萊德永續能源基金（累積）（美元）", "成長型", "美元", ""],
+["00300044", "貝萊德永續能源基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300135", "貝萊德美元非投資等級債券基金（累積）（澳幣避險）", "穩健型", "澳幣", ""],
+["00300097", "貝萊德美元非投資等級債券基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
+["00300061", "貝萊德全球股票收益基金（累積）（美元）", "成長型", "美元", ""],
+["00300088", "貝萊德全球股票收益基金（穩定配息）（月配現）（美元）", "成長型", "美元", "1"],
+["00300095", "貝萊德亞洲老虎債券基金（穩定配息）（月配現）（澳幣避險）", "成長型", "澳幣", "1"],
+["00300117", "貝萊德亞洲老虎債券基金（穩定配息）（月配現）（南非幣避險）", "成長型", "南非幣", "1"],
+["00300142", "貝萊德ＥＳＧ社會責任多元資產基金（累積）（澳幣避險）", "穩健型", "澳幣", ""],
+["00300143", "貝萊德ＥＳＧ社會責任多元資產基金（累積）（南非幣避險）", "穩健型", "南非幣", ""],
+["00300174", "貝萊德美元非投資等級債券基金Ｂ（穩定月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
+["00300118", "貝萊德環球非投資等級債券基金（穩定配息）（月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
+["00300096", "貝萊德環球非投資等級債券基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
+["00300129", "貝萊德全球智慧數據股票入息基金（穩定配息）（月配現）（紐幣避險）", "穩健型", "紐西蘭幣", "1"],
+["00300001", "貝萊德歐洲基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300008", "貝萊德日本特別時機基金（累積）（美元）", "成長型", "美元", ""],
+["00300128", "貝萊德全球智慧數據股票入息基金（累積）（歐元避險）", "穩健型", "歐元", ""],
+["00300152", "貝萊德新世代運輸基金（累積）（美元）", "成長型", "美元", ""],
+["00300154", "貝萊德新世代運輸基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
+["00300105", "貝萊德歐元市場基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300106", "貝萊德歐元市場基金（累積）（美元）", "成長型", "美元", ""],
+["00300098", "貝萊德新興市場債券基金（穩定配息）（月配現）（澳幣避險）", "成長型", "澳幣", "1"],
+["00300126", "貝萊德全球智慧數據股票入息基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
+["00300213", "貝萊德全球智慧數據股票入息基金（強化穩定月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
+["00300145", "貝萊德全球智慧數據股票入息基金  （穩定配息）（月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
+["00300147", "貝萊德中國基金（總報酬）（穩定月配現）（美元）", "積極型", "美元", "1"],
+["00300057", "貝萊德中國基金（累積）（美元）", "積極型", "美元", ""],
+["00300214", "貝萊德全球智慧數據股票入息基金Ｂ（強化穩定月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
+["00300171", "貝萊德全球智慧數據股票入息基金Ｂ（穩定月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
+["00300188", "貝萊德多元收益成長基金（穩定配息）（月配現）（澳幣避險）", "穩健型", "澳幣", "1"],
+["00300190", "貝萊德多元收益成長基金（穩定配息）（月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
+["00300192", "貝萊德多元收益成長基金（強化穩定月配現）（南非幣避險）", "穩健型", "南非幣", "1"],
+["00300189", "貝萊德多元收益成長基金Ｂ（穩定配息）（月配現）（澳幣避險）（後收）", "穩健型", "澳幣", "1"],
+["00300193", "貝萊德多元收益成長基金Ｂ（強化穩定月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
+["00300191", "貝萊德多元收益成長基金Ｂ（穩定配息）（月配現）（南非幣避險）（後收）", "穩健型", "南非幣", "1"],
+["00300115", "貝萊德美國增長型基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300116", "貝萊德美國增長型基金（累積）（美元）", "成長型", "美元", ""],
+["00300059", "貝萊德環球資產配置基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
+["00300210", "貝萊德環球資產配置基金（強化穩定月配現）（南非幣避險）", "成長型", "南非幣", "1"],
+["00300211", "貝萊德環球資產配置基金Ｂ（強化穩定月配現）（南非幣避險）（後收）", "成長型", "南非幣", "1"],
+["00300138", "貝萊德智慧數據環球小型企業基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
+["00300195", "貝萊德世界金融基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300031", "貝萊德世界金融基金（累積）（美元）", "成長型", "美元", ""],
+["00300226", "貝萊德世界金融基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
+["00300225", "貝萊德世界金融基金Ｂ（累積）（美元）（後收）", "成長型", "美元", ""],
+["00300227", "貝萊德世界金融基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
+["00300045", "貝萊德拉丁美洲基金（累積）（歐元）", "積極型", "歐元", ""],
+["00300032", "貝萊德拉丁美洲基金（累積）（美元）", "積極型", "美元", ""],
+["00300194", "貝萊德世界科技基金（累積）（歐元）", "成長型", "歐元", ""],
 ["00300016", "貝萊德世界科技基金（累積）（美元）", "成長型", "美元", ""],
 ["00380016", "貝萊德世界科技基金（累積）（美元）（樂退ＧＯ）", "成長型", "美元", ""],
-["00300144", "貝萊德世界科技基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
-["00300007", "貝萊德環球前瞻股票基金（累積）（美元）", "成長型", "美元", ""],
+["00300148", "貝萊德世界科技基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
+["00300202", "貝萊德世界科技基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
 ["00300168", "貝萊德世界科技基金Ｂ（累積）（美元）（後收）", "成長型", "美元", ""],
-["00300026", "貝萊德歐洲價值型基金（累積）（美元）", "成長型", "美元", ""],
-["00300194", "貝萊德世界科技基金（累積）（歐元）", "成長型", "歐元", ""],
-["00300015", "貝萊德歐洲價值型基金（累積）（歐元）", "成長型", "歐元", ""],
-["00300024", "貝萊德歐元優質債券基金（累積）（美元）", "成長型", "美元", ""],
-["00300001", "貝萊德歐洲基金（累積）（歐元）", "成長型", "歐元", ""],
-["00300157", "貝萊德新興市場中國除外基金（累積）（美元）", "積極型", "美元", ""],
-["00300021", "貝萊德歐元優質債券基金（累積）（歐元）", "成長型", "歐元", ""],
-["00300112", "貝萊德歐洲多元增長股票基金（累積）（美元）（原名：貝萊德歐洲特別時機基金）", "成長型", "美元", ""],
-["00300106", "貝萊德歐元市場基金（累積）（美元）", "成長型", "美元", ""],
-["00300116", "貝萊德美國增長型基金（累積）（美元）", "成長型", "美元", ""],
-["00300111", "貝萊德歐洲多元增長股票基金（累積）（歐元）（原名：貝萊德歐洲特別時機基金）", "成長型", "歐元", ""],
-["00300030", "貝萊德永續能源基金（累積）（美元）", "成長型", "美元", ""],
-["00300105", "貝萊德歐元市場基金（累積）（歐元）", "成長型", "歐元", ""],
-["00300115", "貝萊德美國增長型基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300101", "貝萊德全球股票收益基金（穩定配息）（月配現）（澳幣避險）", "成長型", "澳幣", "1"],
+["00300153", "貝萊德新世代運輸基金（累積）（歐元避險）", "成長型", "歐元", ""],
+["00300043", "貝萊德世界黃金基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300005", "貝萊德世界黃金基金（累積）（美元）", "積極型", "美元", ""],
+["00300200", "貝萊德世界黃金基金（總報酬）（穩定月配現）（美元）", "積極型", "美元", "1"],
+["00300201", "貝萊德世界黃金基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "積極型", "美元", "1"],
+["00300166", "貝萊德世界黃金基金Ｂ（累積）（美元）（後收）", "積極型", "美元", ""],
 ["00300054", "貝萊德亞洲巨龍基金（累積）（美元）", "積極型", "美元", ""],
-["00300044", "貝萊德永續能源基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300058", "貝萊德中國基金（累積）（歐元避險）", "積極型", "歐元", ""],
+["00300134", "貝萊德中國基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
+["00300157", "貝萊德新興市場中國除外基金（累積）（美元）", "積極型", "美元", ""],
+["00300035", "貝萊德新興市場基金（累積）（美元）", "積極型", "美元", ""],
+["00300041", "貝萊德世界礦業基金（累積）（歐元）", "成長型", "歐元", ""],
+["00300011", "貝萊德世界礦業基金（累積）（美元）", "成長型", "美元", ""],
+["00300151", "貝萊德世界礦業基金（總報酬）（穩定月配現）（美元）", "成長型", "美元", "1"],
+["00300212", "貝萊德世界礦業基金Ｂ（總報酬）（穩定月配現）（美元）（後收）", "成長型", "美元", "1"],
+["00300139", "貝萊德新興市場股票收益基金（累積）（美元）", "積極型", "美元", ""],
+["00300140", "貝萊德新興市場股票收益基金（穩定配息）（月配現）（美元）", "積極型", "美元", "1"],
+["00300167", "貝萊德世界礦業基金Ｂ（累積）（美元）（後收）", "成長型", "美元", ""],
+["00300136", "貝萊德拉丁美洲基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
+["00300144", "貝萊德世界科技基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
 ["00300137", "貝萊德亞洲巨龍基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
 ["00300156", "貝萊德新興市場中國除外基金（累積）（歐元避險）", "積極型", "歐元", ""],
-["00300139", "貝萊德新興市場股票收益基金（累積）（美元）", "積極型", "美元", ""],
-["00300035", "貝萊德新興市場基金（累積）（美元）", "積極型", "美元", ""],
-["00300136", "貝萊德拉丁美洲基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
-["00300032", "貝萊德拉丁美洲基金（累積）（美元）", "積極型", "美元", ""],
-["00300152", "貝萊德新世代運輸基金（累積）（美元）", "成長型", "美元", ""],
-["00300045", "貝萊德拉丁美洲基金（累積）（歐元）", "積極型", "歐元", ""],
-["00300057", "貝萊德中國基金（累積）（美元）", "積極型", "美元", ""],
-["00300134", "貝萊德中國基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
-["00300031", "貝萊德世界金融基金（累積）（美元）", "成長型", "美元", ""],
-["00300225", "貝萊德世界金融基金Ｂ（累積）（美元）（後收）", "成長型", "美元", ""],
-["00300195", "貝萊德世界金融基金（累積）（歐元）", "成長型", "歐元", ""],
-["00300153", "貝萊德新世代運輸基金（累積）（歐元避險）", "成長型", "歐元", ""],
-["00300058", "貝萊德中國基金（累積）（歐元避險）", "積極型", "歐元", ""],
-["00300051", "貝萊德歐元儲備基金（在台未提供銷售）", "保守型", "歐元", ""]
+["00300132", "貝萊德世界黃金基金（累積）（澳幣避險）", "積極型", "澳幣", ""],
+["00300133", "貝萊德世界礦業基金（累積）（澳幣避險）", "成長型", "澳幣", ""],
+["00300051", "貝萊德歐元儲備基金（在台未提供銷售）", "保守型", "歐元", ""],
+["00300114", "貝萊德環球債券機會基金（月配現）（美元）（在台未提供銷售）", "保守型", "美元", "1"]
 ]"""
 
 if __name__ == "__main__":
