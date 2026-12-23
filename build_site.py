@@ -6,6 +6,7 @@
 上次成功的資料，其他通路照常更新；異常寫進 data/health.json，由 alert.py 開 Issue，並在網頁標示。
 確認資料真的變少時：Actions → 更新基金資料 → Run workflow → 選擇要放行的通路。
 """
+import html
 import json
 import os
 import re
@@ -236,6 +237,12 @@ def main():
     del wb["Sheet"]
     wb.save(xlsx)
     (DOCS / ".nojekyll").touch()
+    names = {}
+    for r in merged:  # 統計頁把 MoneyDJ 代號換成基金名稱
+        names.setdefault(r["mdj"].upper(), r["name"])
+    data = {"counter": bf.COUNTER_URL, "portfolio": bf.SITE["portfolio_url"], "banks": bf.QUERY_BANKS, "names": names}
+    page = (ROOT / "stats_page.html").read_text("utf-8").replace("__PORTFOLIO_URL__", html.escape(bf.SITE["portfolio_url"]))
+    (DOCS / "stats.html").write_text(page.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")), "utf-8")
     # 給另一個網站監看用：太久沒更新時，由對方的「互相監看」開 Issue
     (DOCS / "health.json").write_text(json.dumps({"checked": meta["run"], "max_age_days": bf.SITE["max_age_days"], "peer": bf.SITE["portfolio_url"]}) + "\n", "utf-8")
     STATE.parent.mkdir(exist_ok=True)

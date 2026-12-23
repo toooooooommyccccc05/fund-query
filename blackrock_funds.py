@@ -1768,18 +1768,18 @@ header .w{position:relative;padding-right:84px}#menu{position:absolute;right:20p
 </style></head><body><noscript><p style="padding:16px;background:#fff3b0">這個頁面需要開啟 JavaScript 才能查詢；也可以直接<a href="fund-query.xlsx">下載 Excel</a>。</p></noscript>
 <header><div class="w"><h1>貝萊德基金通路查詢</h1><div class="hd"><p id="asof"></p><p id="cnt" hidden></p><p><a id="badge" href="#dates"></a></p></div>
 <details id="menu"><summary aria-label="選單" title="選單"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M0 1.5h22M0 9h22M0 16.5h22" stroke="currentColor" stroke-width="3"/></svg></summary>
-<nav aria-label="切換網站"><a href="./" aria-current="page">基金通路查詢<small>配息率、風險等級、下單代碼</small></a><a href="__PORTFOLIO_URL__">投資配置查詢<small>貝萊德官網資料：配置、參考指標、前十大持股</small></a></nav></details></div></header>
+<nav aria-label="切換網站"><a href="./" aria-current="page">基金通路查詢<small>配息率、風險等級、下單代碼</small></a><a href="__PORTFOLIO_URL__">投資配置查詢<small>貝萊德官網資料：配置、參考指標、前十大持股</small></a><a href="stats.html">使用統計<small>兩個網站的人數與用量</small></a></nav></details></div></header>
 <div class="w">
 <div id="banks" role="group" aria-label="選擇通路"></div>
 <div class="f"><div id="fee" role="group" aria-label="收費方式"><span>收費</span></div><div id="asset" role="group" aria-label="資產類別"><span>資產類別</span></div>
 <div><span><label for="cur">幣別</label></span><select id="cur"></select></div></div>
 <main><aside><input type="search" id="q" placeholder="搜尋標的、級別或下單代碼" aria-label="搜尋標的、級別或下單代碼"><details id="pick" open><summary>選擇標的 <span id="pn"></span></summary>
 <button id="clear">清除選取</button><div id="funds"></div></details></aside>
-<section><div class="bar"><h2 id="ttl" aria-live="polite"></h2><div><button id="sort" aria-pressed="false">配息率高到低</button><button id="copy">複製表格</button><a class="btn" href="fund-query.xlsx" download>下載 Excel</a></div></div>
+<section><div class="bar"><h2 id="ttl" aria-live="polite"></h2><div><button id="sort" aria-pressed="false">配息率高到低</button><button id="copy">複製表格</button><a class="btn" id="xlsx" href="fund-query.xlsx" download>下載 Excel</a></div></div>
 <p class="src" id="src"></p><div id="out"></div><p class="note" id="note"></p><p class="note">點任一列可展開最近的配息紀錄，再點一次收合。複製表格時不含展開的內容，可直接貼到 PowerPoint、Excel 或 Word。</p>
 <p class="note">基金配息率不代表基金報酬率，且過去配息率不代表未來配息率；基金淨值可能因市場因素而上下波動。下單前請以各銀行公告為準。</p>
 <p class="note">本網頁為個人整理的公開資料，非貝萊德或各銀行的官方網站，不構成投資建議。</p>
-<p class="note" id="cntn" hidden>線上人數為最近約 2 分半內開著本頁的瀏覽器數，累計人數為不重複的瀏覽器數，同一瀏覽器隔 30 分鐘以上再使用則人次加 1；只記錄隨機編號與時間，不記錄姓名或 IP。</p>
+<p class="note" id="cntn" hidden>線上人數為最近約 2 分半內開著本頁的瀏覽器數，累計人數為不重複的瀏覽器數，同一瀏覽器隔 30 分鐘以上再使用則人次加 1。只記錄隨機編號、最後使用時間，以及各通路、基金與功能每天被點的總次數；不記錄是誰點的，也不記錄姓名、IP 或搜尋文字。<a href="stats.html">看使用統計</a></p>
 <div id="dates"><h2>各資料來源的抓取日期</h2><table><thead><tr><th scope="col">來源</th><th scope="col">抓取日期</th><th scope="col">內容</th><th scope="col">說明</th></tr></thead><tbody id="dl"></tbody></table></div></section></main></div>
 <script>{
 const D=/*DATA*/null,$=i=>document.getElementById(i),KEY='brfund1';
@@ -1790,7 +1790,7 @@ const key=r=>r.bank+r.code;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&D.banks.some(b=>b[0]===o.bank))S={...S,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const toggle=(m,v)=>{const a=m[S.bank]||[];m[S.bank]=a.includes(v)?a.filter(x=>x!==v):[...a,v]};
-const btns=(id,vals,key)=>{$(id).querySelectorAll('button').forEach(b=>b.remove());for(const [v,l] of vals){const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{S[key]=v;draw()};$(id).append(b)}};
+const btns=(id,vals,key)=>{$(id).querySelectorAll('button').forEach(b=>b.remove());for(const [v,l] of vals){const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{if(key==='bank')track('bank:'+v);S[key]=v;draw()};$(id).append(b)}};
 const base=()=>byFund(R.filter(r=>r.bank===S.bank&&(S.fee==='全部'||r.fee===S.fee)&&(S.asset==='全部'||r.asset===S.asset)&&(S.cur==='全部'||r.cur===S.cur)));
 // 收費選「全部」：同標的排一起，標的內後收在前，其餘維持風險低→高、級別小→大（sort 為穩定排序）
 const byFund=rows=>{if(S.fee!=='全部')return rows;const o=D.order[S.bank],t=Object.keys(D.theme[S.bank]),f=r=>r.fee==='後收'?0:1;return rows.sort((a,b)=>t.indexOf(a.asset)-t.indexOf(b.asset)||o.indexOf(a.fund)-o.indexOf(b.fund)||f(a)-f(b))};
@@ -1823,8 +1823,9 @@ $('cur').innerHTML=['全部',...D.curs].map(c=>`<option>${c}</option>`).join('')
 $('cur').onchange=e=>{S.cur=e.target.value;draw()};$('q').oninput=()=>{funds();table()};$('sort').onclick=()=>{S.sort=!S.sort;draw()};
 $('clear').onclick=()=>{S.pick[S.bank]=[];$('q').value='';draw()};
 $('funds').onchange=e=>{toggle(S.pick,e.target.value);const n=(S.pick[S.bank]||[]).length;$('pn').textContent=n?`（已選 ${n}）`:'（未選＝全部）';table();save()};
-$('out').onclick=e=>{const t=e.target.closest('tr[data-c]');if(t&&!String(getSelection())){const k=S.bank+t.dataset.c;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);table();if(e.target.closest('.x'))$('out').querySelector(`tr[data-c="${CSS.escape(t.dataset.c)}"] .x`)?.focus({preventScroll:true})}};
-$('copy').onclick=()=>{if(!$('t'))return;plain=true;table();const t=$('t');const s=getSelection(),r=document.createRange();r.selectNode(t);s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(e){}s.removeAllRanges();plain=false;table();$('copy').textContent=ok?'已複製':'請改用選取後複製';setTimeout(()=>$('copy').textContent='複製表格',1800)};
+$('out').onclick=e=>{const t=e.target.closest('tr[data-c]');if(t&&!String(getSelection())){const k=S.bank+t.dataset.c;if(OPEN.has(k))OPEN.delete(k);else{OPEN.add(k);const r=R.find(x=>key(x)===k);if(r&&r.mdj)track('fund:'+r.mdj.toUpperCase())}table();if(e.target.closest('.x'))$('out').querySelector(`tr[data-c="${CSS.escape(t.dataset.c)}"] .x`)?.focus({preventScroll:true})}};
+$('copy').onclick=()=>{if(!$('t'))return;plain=true;table();const t=$('t');const s=getSelection(),r=document.createRange();r.selectNode(t);s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(e){}s.removeAllRanges();plain=false;table();if(ok)track('act:copy');$('copy').textContent=ok?'已複製':'請改用選取後複製';setTimeout(()=>$('copy').textContent='複製表格',1800)};
+$('xlsx').onclick=()=>track('act:xlsx');
 $('dl').innerHTML=D.src.map(([n,d,c,m])=>`<tr><th scope="row">${esc(n)}</th><td>${esc(d)}</td><td>${esc(c)}</td><td>${m?`<span class="old">${esc(m)}</span>`:'每個工作日自動抓取'}</td></tr>`).join('');
 // 狀態徽章：太久沒更新（紅）＞部分沿用舊資料（黃）＞正常（綠）；天數由瀏覽器計算，排程停掉也看得出來
 const age=Math.floor((Date.now()-new Date(D.meta.run.replace(' ','T')+':00+08:00'))/864e5),st=D.meta.status||[],bg=$('badge');
@@ -1834,10 +1835,17 @@ if(innerWidth<861)$('pick').open=false;
 // 選單：點外面或按 Esc 收起
 document.addEventListener('click',e=>{if(!$('menu').contains(e.target))$('menu').open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('menu').open){$('menu').open=false;$('menu').querySelector('summary').focus()}});
-draw();
-if(D.counter){let id;try{id=localStorage.getItem('brfund-id');if(!/^[0-9a-f]{32}$/.test(id||'')){id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('brfund-id',id)}}catch(e){id=''}
- let t0=0;const beat=async()=>{if(document.hidden||!id||Date.now()-t0<55000)return;t0=Date.now();try{const r=await fetch(D.counter,{method:'POST',body:id});if(!r.ok)throw 0;const j=await r.json();$('cnt').textContent=`目前線上 ${j.online} 人・累計 ${j.total} 人${j.visits?`・${j.visits} 人次`:''}`;$('cnt').hidden=$('cntn').hidden=false}catch(e){$('cnt').hidden=$('cntn').hidden=true}};
- beat();setInterval(beat,60000);document.addEventListener('visibilitychange',beat)}}
+// 人數與用量回報：只送隨機編號、是否手機、各項目的點擊次數；兩個網站各有一份相同的，要改請一起改
+const usage=(url,site,show)=>{let id='',ev={},t0=0;if(!url)return()=>{};
+ try{id=localStorage.getItem('brfund-id');if(!/^[0-9a-f]{32}$/.test(id||'')){id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('brfund-id',id)}}catch(e){id=''}
+ if(!id)return()=>{};
+ const body=()=>{const b=JSON.stringify({id,site,m:+matchMedia('(pointer:coarse)').matches,ev});ev={};return b};
+ const beat=async()=>{if(document.hidden||Date.now()-t0<55000)return;t0=Date.now();const sent={...ev};try{const r=await fetch(url,{method:'POST',body:body()});if(!r.ok)throw 0;show(await r.json())}catch(e){for(const k in sent)ev[k]=(ev[k]||0)+sent[k];show(null)}};
+ beat();setInterval(beat,60000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Object.keys(ev).length)navigator.sendBeacon(url,body())}else beat()});
+ return k=>{ev[k]=(ev[k]||0)+1}};
+const track=usage(D.counter,'query',j=>{if(j)$('cnt').textContent=`目前線上 ${j.online} 人・累計 ${j.total} 人・${j.visits} 人次`;$('cnt').hidden=$('cntn').hidden=!j});
+draw()}
 </script></body></html>'''
 
 

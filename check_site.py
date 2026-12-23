@@ -135,6 +135,8 @@ def site():
     m = re.search(r"^const D=(.*?),\$=i=>", page, re.M)
     if not m or len(json.loads(m[1])["rows"]) != total:
         bad.append("網頁內的資料筆數與 data/last.json 不符")
+    if "/*DATA*/null" in (ROOT / "docs" / "stats.html").read_text("utf-8"):
+        bad.append("統計頁沒有帶入資料")
     wb = load_workbook(ROOT / "docs" / "fund-query.xlsx", read_only=True)
     if not {"查詢", "抓取日期", "查詢資料"} <= set(wb.sheetnames) or sum(1 for _ in wb["查詢資料"].iter_rows()) != total + 1:
         bad.append("Excel 工作表或筆數不符")
