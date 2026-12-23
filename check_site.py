@@ -28,6 +28,13 @@ def rules():
     assert bf.display_name(p, False, "年配").endswith("A4 歐元年配息")
     assert bf.display_name(p, False, "月配").endswith("A4 歐元月配息")
     assert bf.display_name(bf.parse_name("貝萊德世界黃金基金A2美元"), False, "").endswith("A2 美元累積")
+    m = {"SHZB2": {"中文名稱": "貝萊德環球資產配置基金 A2 美元", "英文名稱": "E", "計價幣別": "美元"}}
+
+    def pick(a, b):
+        two = [{"台新代號": c, "名稱": "貝萊德環球資產配置", "風險報酬等級": "RR3", "MoneyDJ代號": "SHZB2", "可申購": v} for c, v in (("MSZ1", a), ("MSJ3", b))]
+        return [x["台新代號"] for x in bf.merge(m, {"taishin": two})[1]]
+    assert pick("否", "是") == ["MSJ3"], "同代號只有一檔可申購，應採用那一檔"
+    assert pick("是", "是") == pick("否", "否") == pick("", "") == [], "分不出來時不可猜"
     gate()
     print("規則測試通過")
 

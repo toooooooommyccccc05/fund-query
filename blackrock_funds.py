@@ -600,13 +600,21 @@ TAISHIN_SEARCH = TAISHIN_BASE + SRC["台新"]["search"]
 
 def run_taishin(http: Http) -> list[dict]:
     row_re = re.compile(r"ChangeBaseURL\('([A-Z0-9]+)-([A-Z0-9]+)'\);\">(.*?)</a>", re.S)
-    funds = all_pages(lambda page: row_re.findall(big5(http.fetch(TAISHIN_SEARCH.format(page=page), cache=False))), lambda m: m[1], 1)
+    buyable = set()  # 清單最前面有「申購」按鈕的代號；沒有按鈕代表目前不能申購
+
+    def get(page):
+        text = big5(http.fetch(TAISHIN_SEARCH.format(page=page), cache=False))
+        buyable.update(re.findall(r"Gen_ProductBuy\('[^']*','([A-Z0-9]+)'\)", text))
+        return row_re.findall(text)
+
+    funds = all_pages(get, lambda m: m[1], 1)
     rows = []
     for mdj, ts, name in funds:
         d = moneydj_detail(http, TAISHIN_BASE, f"{mdj}-{ts}")
         rows.append({"台新代號": ts, "名稱": clean_cn_name(strip_tags(name)),
                      "風險報酬等級": d.get("風險報酬等級", ""), "MoneyDJ代號": mdj.upper(),
-                     "英文名稱": d.get("基金英文名稱", ""), "幣別": d.get("計價幣別", "")})
+                     "英文名稱": d.get("基金英文名稱", ""), "幣別": d.get("計價幣別", ""),
+                     "可申購": ("是" if ts in buyable else "否") if buyable else ""})
     return rows
 
 
@@ -1237,6 +1245,9 @@ def merge(master: dict[str, dict], bank_rows: dict[str, list[dict]]):
                 if len(regular) == 1:
                     n_channel += len(rs) - 1
                     rs = regular
+            if len(rs) > 1:  # 網站有標示能否申購（台新的「申購」按鈕）：只有一檔可申購時採用那一檔
+                can = [r for r in rs if r.get("可申購") == "是"]
+                rs = can if len(can) == 1 else rs
             if len(rs) > 1:  # 同一銀行多檔對到同一代號 → 不猜
                 for r in rs:
                     review.append({"銀行": short, "代號": r[code_col], "名稱": r["名稱"],
