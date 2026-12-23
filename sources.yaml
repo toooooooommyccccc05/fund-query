@@ -1,0 +1,135 @@
+# 集中設定檔：網址、基金公司代碼、檢查門檻、資產分類都在這裡改，不必動程式。
+# 改完存檔上傳（GitHub 網頁上按鉛筆直接編輯也可以），「快速發布」會自動重建網頁；
+# 改了網址或代碼，再到 Actions → 更新基金資料 → Run workflow 重抓一次。
+# 注意：縮排用空白、冒號後面要空一格；{code}、{df}、{page} 這類大括號由程式代入，要保留。
+# 更新時間不在這裡：在 .github/workflows/update.yml 的 cron（GitHub 規定只能寫在那裡）。
+
+site:
+  url: https://toooooooommyccccc05.github.io/fund-query/              # 本站網址（專案移交後會變）
+  portfolio_url: https://toooooooommyccccc05.github.io/fund-portfolio/ # 右上角選單的另一個網站
+  counter_url: https://fund-counter.howmanypeople.workers.dev      # 人數統計；留空 "" = 關閉
+  max_age_days: 5       # 超過幾天沒更新，網頁上方顯示紅色提醒（平日更新，週末會隔 3 天）
+
+# 資料閘門：不符合時，該通路保留上一版，其他通路照常更新，並自動開 Issue 通知
+gate:
+  max_drop_percent: 10        # 檔數比上次少超過這個比例
+  max_blank_percent: 5        # 必要欄位空白、或風險等級無法辨識，超過這個比例
+  max_risk_change_percent: 30 # 同一批基金的風險等級，一次變動超過這個比例
+  peak_days: 90               # 檔數也跟最近這幾天的最高值比，防止每次少一點、慢慢變少
+  ctbc_max_days: 90           # 中信人工清單超過幾天沒更新，就開 Issue 提醒
+  dividend_max_days: 45       # 全部基金最新的配息基準日超過幾天沒前進，就開 Issue 提醒
+  max_rate: 40                # 年化配息率（%）超過這個數字視為抓錯
+
+moneydj:
+  dividend: "https://www.moneydj.com/funddj/yp/wb05.djhtm?a={code}"
+  dividend_domestic: "https://www.moneydj.com/funddj/yp/funddividend.djhtm?a={code}"   # 境內基金（AC 開頭）
+  interval_seconds: 3   # 每次請求間隔；太快會被限流
+
+# 各通路。B=2-47、B=1-BFZBRA 是 MoneyDJ 系統裡「貝萊德投信」境外／境內的代碼
+banks:
+  彰銀:      # 同時是全部通路共用的 MoneyDJ 主檔來源；抓不到時自動改用上次的主檔
+    base: https://chbfund.moneydj.com
+    search: "/wData/query/result/djjson/SearchJSON.djjson?P1=chb1&P2=True&P3=True&P4=False&P5=1&P4_1=False&M=1"
+  國泰:
+    search: https://www.cathaybk.com.tw/cathaybk/web/api/investment/searchfunds
+    detail: "https://www.cathaybk.com.tw/cathaybk/personal/investment/fund/details/?fundid={code}"
+    map: "https://cathaybk.moneydj.com/w/CustFundIDMap.djhtm?FUNDID={code}&DownFile={df}"
+    data_source: "{C0550DA7-B7C8-403A-B211-AD560704F493}"
+    company: "16830994"        # 貝萊德投信
+  台新:
+    base: https://taishinbankrwd.moneydj.com
+    search: "/w/html/FundSearch.djhtm?searchType=&interest=FALSE&fundSelected=FALSE&marketType=0&B=47&C=2&FX=0&Fee=0&Brr=-1&Orderby=&Sort=&m=&T=0&sstr=&Page={page}"
+  北富:
+    search: https://www.fubon.com/Fubon_Portal/banking/Personal/fund_trust/fund_search/fund_search.jsp
+    detail: "https://www.fubon.com/banking/personal/fund_trust/fund_search/fund_Api/fundsInfoOverseas.html?A={code}"
+    keyword: 貝萊德
+  元大:
+    base: https://yuantabank.moneydj.com
+    search: "/w/query/result/djjson/YuantaSearchJSON.djjson?P1=yuantabank&P2=False&P3=False&P4=False&P5=0&m=0&B=2-47"
+  玉山:
+    search: "https://wealth.esunbank.com/api/client/Wealth/FundSearchResult?sc_lang=zh-TW"
+    map: "https://wealth.esunbank.com.tw/w/CustMap/CustFundIDMap.djhtm?DownFile={df}&A={code}"
+    item_id: "{54884E2A-EA4A-41B7-8124-E9FF8CB738EF}"
+    company: 貝萊德投信
+  中信:
+    page: https://www.ctbcbank.com/twrbo/zh_tw/inv_index/inv_fund/inv_fund_search.html
+    map: "https://ctcbbank.moneydj.com/w/CustFundIDMap.djhtm?A={code}&DownFile={df}"
+    prefixes: ["00300", "00380", "00390"]   # 基金代號前五碼（003 = 貝萊德）；每天逐號偵測新上架基金
+    scan_ahead: 40      # 往目前最大號碼之後再多查幾號
+  凱基:
+    base: https://kgiweb.moneydj.com
+    search: "/w/query/result/djjson/kgiwebSearchJSON.djjson?m=0&B={company}"
+    companies: ["2-47", "1-BFZBRA"]
+  永豐:
+    base: https://fundchannelnew2.sinotrade.com.tw
+    search: "/w/djjson/5510SearchJSON.djjson?B={company}"
+    companies: ["2-47", "1-BFZBRA"]
+  群益:
+    base: https://wwwfund.capital.com.tw
+    search: "/w/wd/wd02List.djhtm?a=0&b=0&c=0&d=0&e=&h=0~0&i=0~0&j=0~0&k=0~0&L=0~0&m=0&n=0&o=0~0&p=0&q=D&fx=0"
+  元大證:
+    base: https://wealth.yuanta.com.tw/WMECPortal/Wealth/FundCenter
+    companies: ["貝萊德投信", "貝萊德(境外基金)", "貝萊德(境外基金)-B"]
+    skip: [WMF001735, WMF004877]   # 不列入：MoneyDJ 沒有對應的基金
+  富邦證:
+    base: https://trustrt.fbs.com.tw
+    search: "/w/wd/wd02List.djhtm?a=0&b=0&c=0&d=0&e=&h=0~0&i=0~0&j=0~0&k=0~0&L=0~0&m=0&n=0&o=0~0&p=0&q=D&fx=0"
+
+# 資產類別與顯示順序。有新的基金系列時，把名稱（去掉「貝萊德」與「基金」）加進對應類別；
+# 沒加也會依名稱自動判斷，並在更新紀錄與 Issue 提醒
+assets:
+  股票型: [全球智慧數據股票入息, 世界科技, 世界礦業, 世界黃金, 世界能源, 世界健康科學, 世界金融, 美國靈活股票, 
+    日本靈活股票, 世界地產證券, 中國, 亞洲巨龍, 印度, 拉丁美洲, 新興市場, 新興市場中國除外, 新興市場股票收益, 
+    新興歐洲, 全球股票收益, 新世代運輸, 永續能源, 環球前瞻股票, 環球動力股票, 智慧數據環球小型企業, 美國價值型, 
+    美國增長型, 美國中型企業價值, 日本特別時機, 歐洲, 歐洲價值型, 歐洲多元增長股票, 歐洲靈活股票, 歐元市場, 
+    英國]
+  債券型: [美元非投資等級債券, 環球企業債券, 環球債券機會, 美元優質債券, 環球非投資等級債券, 新興市場債券, 
+    新興市場當地債券, 亞洲老虎債券, 環球政府債券, 歐元優質債券, 美國短期債券, 短期債券, 世界債券, 
+    環球債券特別時機, 全球通膨連結債券]
+  平衡型: [環球資產配置, 智慧數據收益成長, 多元收益成長, ESG社會責任多元資產]
+  貨幣型: [美元儲備]
+
+# 境內基金的資產類別
+domestic_assets:
+  環球動態趨勢多元資產組合: 平衡型
+  全方位資產收益組合: 平衡型
+  iShares安碩0-3月美國國庫證券指數: 債券型
+  寶利: 貨幣型
+
+# 各通路的標的排列順序；沒列到的排在後面，沒設定的通路用「北富」的順序
+fund_order:
+  國泰: [世界科技, 世界礦業, 世界能源, 世界黃金, 世界健康科學, 全球智慧數據股票入息, 美元非投資等級債券, 
+    環球企業債券, 環球債券機會, 環球資產配置, ESG社會責任多元資產, 智慧數據收益成長]
+  北富: [環球資產配置, 智慧數據收益成長, ESG社會責任多元資產, 多元收益成長, 全球智慧數據股票入息, 世界科技, 
+    世界黃金, 世界礦業, 世界能源, 世界健康科學, 世界金融, 美國靈活股票, 日本靈活股票, 美元非投資等級債券, 
+    環球企業債券]
+  玉山: [環球資產配置, ESG社會責任多元資產, 全球智慧數據股票入息, 世界科技, 世界黃金, 世界礦業, 世界能源, 
+    世界健康科學, 美元非投資等級債券, 環球企業債券]
+  元大: [全球智慧數據股票入息, 世界黃金, 世界科技, 世界礦業, 環球資產配置, ESG社會責任多元資產, 環球企業債券, 
+    美元優質債券]
+
+# 幣別（出現新幣別時加在最後面，否則該基金不會顯示）
+currencies: [美元, 日圓, 南非幣, 澳幣, 歐元, 英鎊, 紐西蘭幣, 港幣, 台幣, 人民幣]
+
+# 風險等級的文字 → 顏色深淺（0 最低～6 最高）。通路改用新的寫法時加在這裡
+risk_levels:
+  "P1": 0
+  "RR1": 1
+  "RR2": 1
+  "1": 1
+  "2": 1
+  "保守型": 2
+  "RR3": 2
+  "3": 2
+  "P2": 2
+  "穩健型": 3
+  "RR4": 3
+  "4": 3
+  "P3": 3
+  "成長型": 4
+  "積極型": 5
+  "RR5": 5
+  "5": 5
+  "P4": 5
+  "非常積極型": 6
+  "RR6": 6

@@ -4,7 +4,7 @@ name: 快速發布
 on:
   push:
     branches: [main]
-    paths: ["blackrock_funds.py", "build_site.py", "check_site.py", "requirements.txt", ".github/workflows/publish.yml"]
+    paths: ["sources.yaml", "blackrock_funds.py", "build_site.py", "check_site.py", "requirements.txt", ".github/workflows/publish.yml"]
   workflow_dispatch:
 
 permissions:
@@ -18,13 +18,15 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}   # 排隊等候時別人可能已存回新資料，一律拿最新版，避免存檔衝突
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

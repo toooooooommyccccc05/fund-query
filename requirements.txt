@@ -1,4 +1,15 @@
+# 全部鎖定版本，避免自動升級後突然不相容。要升級時：改版本號 → 上傳 → 看「快速發布」是否成功，再手動跑一次「更新基金資料」
 requests==2.34.2
 beautifulsoup4==4.15.0
 openpyxl==3.1.5
 playwright==1.66.1
+PyYAML==6.0.5
+# 以下是上面套件自己用到的
+certifi==2026.11.20
+charset-normalizer==3.5.3
+et-xmlfile==2.0.0
+greenlet==3.5.6
+idna==3.22
+soupsieve==4.1.6
+typing-extensions==4.16.0
+urllib3==2.8.1

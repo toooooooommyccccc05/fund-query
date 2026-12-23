@@ -1,0 +1,3419 @@
+{
+"北富": {
+"6102": {
+"MoneyDJ代號": "SHZ02",
+"名稱": "貝萊德歐洲基金 A2-USD",
+"成立日期": "1993/11/30",
+"英文名稱": "BlackRock Global Fund - European Fund A2 USD"
+},
+"6103": {
+"MoneyDJ代號": "SHZ43",
+"名稱": "貝萊德歐洲基金 A2-EUR",
+"成立日期": "1993/11/30",
+"英文名稱": "BlackRock Global Fund - European Fund A2 EUR"
+},
+"6108": {
+"MoneyDJ代號": "SHZ08",
+"名稱": "貝萊德英國基金 A2-GBP",
+"成立日期": "1985/12/31",
+"英文名稱": "BlackRock Global Fund - United Kingdom Fund A2 GBP"
+},
+"6109": {
+"MoneyDJ代號": "SHZ48",
+"名稱": "貝萊德英國基金 A2-USD",
+"成立日期": "1985/12/31",
+"英文名稱": "BlackRock Global Fund - United Kingdom Fund A2 USD"
+},
+"6112": {
+"MoneyDJ代號": "SHZ11",
+"名稱": "貝萊德日本特別時機基金 A2-USD",
+"成立日期": "1987/05/13",
+"英文名稱": "BlackRock Global Fund - Japan Small & MidCap Opportunities Fund A2 USD"
+},
+"6113": {
+"MoneyDJ代號": "SHZ12",
+"名稱": "貝萊德美國中型企業價值基金 A2-USD",
+"成立日期": "1987/05/13",
+"英文名稱": "BlackRock Global Fund - US Mid-Cap Value Fund A2 USD"
+},
+"6115": {
+"MoneyDJ代號": "SHZ16",
+"名稱": "貝萊德新興市場基金 A2-USD",
+"成立日期": "1993/12/01",
+"英文名稱": "BlackRock Global Fund - Emerging Markets Fund A2 USD"
+},
+"6117": {
+"MoneyDJ代號": "SHZ24",
+"名稱": "貝萊德環球政府債券基金 A2-USD",
+"成立日期": "1987/05/14",
+"英文名稱": "BlackRock Global Fund - Global Government Bond Fund A2 USD"
+},
+"6118": {
+"MoneyDJ代號": "SHZ34",
+"名稱": "貝萊德歐元市場基金 A2-EUR",
+"成立日期": "1999/01/04",
+"英文名稱": "BlackRock Global Fund - Euro-Markets Fund A2 EUR"
+},
+"6119": {
+"MoneyDJ代號": "SHZ42",
+"名稱": "貝萊德歐元市場基金 A2-USD",
+"成立日期": "1999/01/04",
+"英文名稱": "BlackRock Global Fund - Euro-Markets Fund A2 USD"
+},
+"6120": {
+"MoneyDJ代號": "SHZ10",
+"名稱": "貝萊德環球前瞻股票基金 -A2 USD",
+"成立日期": "1996/02/29",
+"英文名稱": "BGF Global Long-Horizon Equity Fund A2 USD"
+},
+"6121": {
+"MoneyDJ代號": "SHZ50",
+"名稱": "貝萊德環球前瞻股票基金 - A2 歐元",
+"成立日期": "1996/02/29",
+"英文名稱": "BGF Global Long-Horizon Equity Fund A2 EUR"
+},
+"6122": {
+"MoneyDJ代號": "SHZ33",
+"名稱": "貝萊德新興歐洲基金 A2-EUR",
+"成立日期": "1995/12/29",
+"英文名稱": "BlackRock Global Fund - Emerging Europe Fund A2 EUR"
+},
+"6123": {
+"MoneyDJ代號": "SHZ40",
+"名稱": "貝萊德新興歐洲基金 A2-USD",
+"成立日期": "1998/09/01",
+"英文名稱": "BlackRock Global Fund - Emerging Europe Fund A2 USD"
+},
+"6124": {
+"MoneyDJ代號": "SHZ17",
+"名稱": "貝萊德拉丁美洲基金 A2-USD",
+"成立日期": "1997/01/09",
+"英文名稱": "BlackRock Global Fund - Latin American Fund A2 USD"
+},
+"6125": {
+"MoneyDJ代號": "SHZ46",
+"名稱": "貝萊德拉丁美洲基金 A2-EUR",
+"成立日期": "1997/01/08",
+"英文名稱": "BlackRock Global Fund - Latin American Fund A2 EUR"
+},
+"6126": {
+"MoneyDJ代號": "SHZ18",
+"名稱": "貝萊德世界黃金基金 A2-USD",
+"成立日期": "1994/12/30",
+"英文名稱": "BlackRock Global Fund - World Gold Fund A2 USD"
+},
+"6127": {
+"MoneyDJ代號": "SHZ53",
+"名稱": "貝萊德世界黃金基金 A2-EUR",
+"成立日期": "1994/12/30",
+"英文名稱": "BlackRock Global Fund - World Gold Fund A2 EUR"
+},
+"6128": {
+"MoneyDJ代號": "SHZ19",
+"名稱": "貝萊德世界礦業基金 A2-USD",
+"成立日期": "1997/03/24",
+"英文名稱": "BlackRock Global Fund - World Mining Fund A2 USD"
+},
+"6129": {
+"MoneyDJ代號": "SHZ54",
+"名稱": "貝萊德世界礦業基金 A2-EUR",
+"成立日期": "1997/03/24",
+"英文名稱": "BlackRock Global Fund - World Mining Fund A2 EUR"
+},
+"6130": {
+"MoneyDJ代號": "SHZ35",
+"名稱": "貝萊德 ESG 社會責任多元資產基金 -A2 歐元",
+"成立日期": "1999/01/04",
+"英文名稱": "BGF ESG Multi-Asset Fund A2 EUR"
+},
+"6131": {
+"MoneyDJ代號": "SHZI6",
+"名稱": "貝萊德環球政府債券基金 HEDGED A2 歐元",
+"成立日期": "1987/06/30",
+"英文名稱": "BlackRock Global Fund - Global Government Bond Fund Hedged A2 EUR"
+},
+"6132": {
+"MoneyDJ代號": "SHZI7",
+"名稱": "貝萊德環球政府債券基金 HEDGED A3 歐元",
+"成立日期": "2003/06/02",
+"英文名稱": "BlackRock Global Fund - Global Government Bond Fund Hedged A3 EUR"
+},
+"6133": {
+"MoneyDJ代號": "SHZ37",
+"名稱": "貝萊德短期債券基金 ( 歐元 )A2-EUR",
+"成立日期": "1999/01/04",
+"英文名稱": "BlackRock Short Duration Bond Fund (Euro) A2-EUR"
+},
+"6134": {
+"MoneyDJ代號": "SHZ91",
+"名稱": "貝萊德環球短期債券基金 ( 歐元 )A3-EUR 派息",
+"成立日期": "1999/01/04",
+"英文名稱": "BlackRock Short Duration Bond Fund (Euro) A3-EUR Dist"
+},
+"6135": {
+"MoneyDJ代號": "SHZ94",
+"名稱": "貝萊德環球政府債券基金 A3-USD 派息",
+"成立日期": "2003/09/01",
+"英文名稱": "BlackRock Global Fund - Global Government Bond Fund A3 USD"
+},
+"6136": {
+"MoneyDJ代號": "SHZ26",
+"名稱": "貝萊德歐元優質債券基金 A2-EUR",
+"成立日期": "1994/03/31",
+"英文名稱": "BlackRock Global Fund - Euro Bond Fund A2 EUR"
+},
+"6137": {
+"MoneyDJ代號": "SHZ95",
+"名稱": "貝萊德歐元優質債券 A3-EUR 派息",
+"成立日期": "2003/09/01",
+"英文名稱": "BlackRock Global Fund - Euro Bond Fund A3 EUR"
+},
+"6138": {
+"MoneyDJ代號": "SHZ59",
+"名稱": "貝萊德歐元優質債券 A2-USD",
+"成立日期": "1994/03/31",
+"英文名稱": "BlackRock Global Fund - Euro Bond Fund A2 USD"
+},
+"6139": {
+"MoneyDJ代號": "SHZ96",
+"名稱": "貝萊德歐元優質債券基金 A3 USD 派息",
+"成立日期": "2003/09/01",
+"英文名稱": "BlackRock Global Fund - Euro Bond Fund A3 USD"
+},
+"6140": {
+"MoneyDJ代號": "SHZ38",
+"名稱": "貝萊德環球非投資等級債券基金 HEDGED A2 歐元",
+"成立日期": "2003/05/16",
+"英文名稱": "BlackRock Global Fund - Global High Yield Bond Fund Hedged A2 EUR"
+},
+"6141": {
+"MoneyDJ代號": "SHZ92",
+"名稱": "貝萊德環球非投資等級債券基金 HEDGED A3 歐元",
+"成立日期": "2003/09/01",
+"英文名稱": "BlackRock Global Fund - Global High Yield Bond Fund Hedged A3 EUR"
+},
+"6142": {
+"MoneyDJ代號": "SHZ62",
+"名稱": "貝萊德環球非投資等級債券基金 A2-USD",
+"成立日期": "2007/06/08",
+"英文名稱": "BlackRock Global Fund - Global High Yield Bond Fund A2 USD"
+},
+"6143": {
+"MoneyDJ代號": "SHZ93",
+"名稱": "貝萊德環球非投資等級債券基金 A3-USD 派息",
+"成立日期": "2007/06/08",
+"英文名稱": "BlackRock Global Fund - Global High Yield Bond Fund A3 USD"
+},
+"6145": {
+"MoneyDJ代號": "SHZ30",
+"名稱": "貝萊德美元儲備基金 A2-USD",
+"成立日期": "1993/11/30",
+"英文名稱": "BlackRock Global Fund - US Dollar Reserve Fund A2 USD"
+},
+"6146": {
+"MoneyDJ代號": "SHZ64",
+"名稱": "貝萊德美國價值型基金 A2-USD",
+"成立日期": "1997/01/08",
+"英文名稱": "BlackRock Global Fund - US Basic Value Fund A2 USD"
+},
+"6147": {
+"MoneyDJ代號": "SHZ65",
+"名稱": "貝萊德美國價值型基金 A2-EUR",
+"成立日期": "1997/01/08",
+"英文名稱": "BlackRock Global Fund - US Basic Value Fund A2 EUR"
+},
+"6148": {
+"MoneyDJ代號": "SHZ66",
+"名稱": "貝萊德美國價值型基金 A2-GBP",
+"成立日期": "1997/01/08",
+"英文名稱": "BlackRock Global Fund - US Basic Value Fund A2 GBP"
+},
+"6149": {
+"MoneyDJ代號": "SHZ68",
+"名稱": "貝萊德歐洲價值型基金 A2-USD",
+"成立日期": "1997/01/08",
+"英文名稱": "BlackRock Global Fund - European Value Fund A2 USD"
+},
+"6150": {
+"MoneyDJ代號": "SHZ69",
+"名稱": "貝萊德歐洲價值型基金 A2-EUR",
+"成立日期": "1997/01/08",
+"英文名稱": "BlackRock Global Fund - European Value Fund A2 EUR"
+},
+"6151": {
+"MoneyDJ代號": "SHZ70",
+"名稱": "貝萊德歐洲價值型基金 A2-GBP",
+"成立日期": "1997/01/08",
+"英文名稱": "BlackRock Global Fund - European Value Fund A2 GBP"
+},
+"6152": {
+"MoneyDJ代號": "SHZ67",
+"名稱": "貝萊德美國增長型基金 A2-USD",
+"成立日期": "1999/04/30",
+"英文名稱": "BlackRock Global Fund - US Growth Fund A2 USD"
+},
+"6153": {
+"MoneyDJ代號": "SHZ71",
+"名稱": "貝萊德世界科技基金 A2-USD",
+"成立日期": "1995/03/03",
+"英文名稱": "BlackRock Global Fund - World Technology Fund A2 USD"
+},
+"6154": {
+"MoneyDJ代號": "SHZ72",
+"名稱": "貝萊德世界科技基金 A2-EUR",
+"成立日期": "1995/03/03",
+"英文名稱": "BlackRock Global Fund - World Technology Fund A2 EUR"
+},
+"6155": {
+"MoneyDJ代號": "SHZ73",
+"名稱": "貝萊德世界科技基金 A2-GBP",
+"成立日期": "1995/03/03",
+"英文名稱": "BlackRock Global Fund - World Technology Fund A2 GBP"
+},
+"6158": {
+"MoneyDJ代號": "SHZ98",
+"名稱": "貝萊德美元非投資等級債券基金 A3-USD 派息",
+"成立日期": "2003/09/01",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund A3 USD"
+},
+"6159": {
+"MoneyDJ代號": "SHZ81",
+"名稱": "貝萊德美元非投資等級債券基金 A2-USD",
+"成立日期": "1993/10/29",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund A2 USD"
+},
+"6160": {
+"MoneyDJ代號": "SHZ97",
+"名稱": "貝萊德美元優質債券基金 A3-USD 派息",
+"成立日期": "2003/09/01",
+"英文名稱": "BlackRock Global Fund - US Dollar Bond Fund A3 USD"
+},
+"6161": {
+"MoneyDJ代號": "SHZ77",
+"名稱": "貝萊德美元優質債券基金 A2 美元",
+"成立日期": "1989/04/07",
+"英文名稱": "BlackRock Global Fund - US Dollar Bond Fund A2 USD"
+},
+"6164": {
+"MoneyDJ代號": "SHZB2",
+"名稱": "貝萊德環球資產配置基金 A2-USD",
+"成立日期": "1997/01/03",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund A2 USD"
+},
+"6165": {
+"MoneyDJ代號": "SHZB3",
+"名稱": "貝萊德環球資產配置基金 A2-EUR",
+"成立日期": "2002/07/31",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund A2 EUR"
+},
+"6168": {
+"MoneyDJ代號": "SHZA2",
+"名稱": "貝萊德智慧數據環球小型企業基金 A2 美元",
+"成立日期": "1994/11/04",
+"英文名稱": "BlackRock Global Fund - Systematic Global SmallCap Fund A2 USD"
+},
+"6169": {
+"MoneyDJ代號": "SHZA3",
+"名稱": "貝萊德智慧數據環球小型企業基金 A2 歐元",
+"成立日期": "1994/11/04",
+"英文名稱": "BlackRock Global Fund - Systematic Global SmallCap Fund A2 EUR"
+},
+"6170": {
+"MoneyDJ代號": "SHZA4",
+"名稱": "貝萊德永續能源基金 -A2 美元",
+"成立日期": "2001/04/06",
+"英文名稱": "BGF Sustainable Energy Fund A2 USD"
+},
+"6171": {
+"MoneyDJ代號": "SHZA5",
+"名稱": "貝萊德永續能源基金 -A2 歐元",
+"成立日期": "2001/04/06",
+"英文名稱": "BGF Sustainable Energy Fund A2 EUR"
+},
+"6172": {
+"MoneyDJ代號": "SHZA6",
+"名稱": "貝萊德世界能源基金 A2-USD",
+"成立日期": "2001/04/06",
+"英文名稱": "BlackRock Global Fund - World Energy Fund A2 USD"
+},
+"6173": {
+"MoneyDJ代號": "SHZA7",
+"名稱": "貝萊德世界能源基金 A2-EUR",
+"成立日期": "2001/04/06",
+"英文名稱": "BlackRock Global Fund - World Energy Fund A2 EUR"
+},
+"6174": {
+"MoneyDJ代號": "SHZA8",
+"名稱": "貝萊德世界金融基金 A2-USD",
+"成立日期": "2000/03/03",
+"英文名稱": "BlackRock Global Fund - World Financials Fund A2 USD"
+},
+"6175": {
+"MoneyDJ代號": "SHZA9",
+"名稱": "貝萊德世界金融基金 A2-EUR",
+"成立日期": "2000/03/03",
+"英文名稱": "BlackRock Global Fund - World Financials Fund A2 EUR"
+},
+"6176": {
+"MoneyDJ代號": "SHZB0",
+"名稱": "貝萊德世界健康科學基金 A2-USD",
+"成立日期": "2001/04/06",
+"英文名稱": "BlackRock Global Fund - World Healthscience Fund A2 USD"
+},
+"6177": {
+"MoneyDJ代號": "SHZB1",
+"名稱": "貝萊德世界健康科學基金 A2-EUR",
+"成立日期": "2001/04/06",
+"英文名稱": "BlackRock Global Fund - World Healthscience Fund A2 EUR"
+},
+"6178": {
+"MoneyDJ代號": "SHZF2",
+"名稱": "貝萊德美國靈活股票基金 A2-USD",
+"成立日期": "2002/10/31",
+"英文名稱": "BlackRock Global Fund - US Flexible Equity Fund A2 USD"
+},
+"6179": {
+"MoneyDJ代號": "SHZF3",
+"名稱": "貝萊德美國靈活股票基金 A2-EUR",
+"成立日期": "2002/10/31",
+"英文名稱": "BlackRock Global Fund - US Flexible Equity Fund A2 EUR"
+},
+"6180": {
+"MoneyDJ代號": "SHZF5",
+"名稱": "貝萊德歐洲多元增長股票基金 A2",
+"成立日期": "2002/10/14",
+"英文名稱": "BlackRock Global Funds - European Blend Equity Fund A2 EUR"
+},
+"6181": {
+"MoneyDJ代號": "SHZF4",
+"名稱": "貝萊德歐洲多元增長股票基金 A2",
+"成立日期": "2002/10/14",
+"英文名稱": "BlackRock Global Funds - European Blend Equity Fund A2 USD"
+},
+"6183": {
+"MoneyDJ代號": "SHZF6",
+"名稱": "貝萊德新興市場基金 A2-EUR",
+"成立日期": "1993/11/30",
+"英文名稱": "BlackRock Global Fund - Emerging Markets Fund A2 EUR"
+},
+"6187": {
+"MoneyDJ代號": "SHZG2",
+"名稱": "貝萊德亞洲老虎債券基金 A2 美元",
+"成立日期": "1996/02/02",
+"英文名稱": "BlackRock Global Fund - Asian Tiger Bond Fund A2 USD"
+},
+"6188": {
+"MoneyDJ代號": "SHZG3",
+"名稱": "貝萊德亞洲老虎債券基金 ( 美元 )A3-USD 派息",
+"成立日期": "2003/09/01",
+"英文名稱": "BlackRock Global Fund - Asian Tiger Bond Fund A3 USD"
+},
+"6189": {
+"MoneyDJ代號": "SHZG6",
+"名稱": "貝萊德美國短期債券基金 ( 美元 )A2-USD",
+"成立日期": "2002/10/31",
+"英文名稱": "BlackRock US Dollar Low Duration Bond Fund A2-USD"
+},
+"6190": {
+"MoneyDJ代號": "SHZG7",
+"名稱": "貝萊德美國短期債券基金 ( 美元 )A3-USD 派息",
+"成立日期": "2002/10/31",
+"英文名稱": "BlackRock US Dollar Low Duration Bond Fund A3-USD Dist"
+},
+"6192": {
+"MoneyDJ代號": "SHZH0",
+"名稱": "貝萊德美國短期債券基金 ( 歐元 )A3-EUR 派息",
+"成立日期": "2002/10/31",
+"英文名稱": "BlackRock US Dollar Low Duration Bond Fund A3-EUR Dist"
+},
+"6193": {
+"MoneyDJ代號": "SHZ51",
+"名稱": "貝萊德日本特別時機基金 A2-EUR",
+"成立日期": "1987/05/13",
+"英文名稱": "BlackRock Global Fund - Japan Small & MidCap Opportunities Fund A2 EUR"
+},
+"6195": {
+"MoneyDJ代號": "SHZH1",
+"名稱": "貝萊德日本特別時機基金 A2- 日圓",
+"成立日期": "1987/05/13",
+"英文名稱": "BlackRock Global Fund - Japan Small & MidCap Opportunities Fund A2 JPY"
+},
+"6197": {
+"MoneyDJ代號": "SHZH5",
+"名稱": "貝萊德歐洲靈活股票基金 A2-EUR",
+"成立日期": "1986/11/24",
+"英文名稱": "BlackRock Global Fund - Continental European Flexible Fund A2 EUR"
+},
+"61AA": {
+"MoneyDJ代號": "SHZH8",
+"名稱": "貝萊德印度基金 A2-USD",
+"成立日期": "2006/04/28",
+"英文名稱": "BlackRock Global Fund - India Fund A2 USD"
+},
+"61AB": {
+"MoneyDJ代號": "SHZH9",
+"名稱": "貝萊德印度基金 A2-EUR",
+"成立日期": "2005/02/02",
+"英文名稱": "BlackRock Global Fund - India Fund A2 EUR"
+},
+"61AC": {
+"MoneyDJ代號": "SHZI0",
+"名稱": "貝萊德日本靈活股票基金 A2",
+"成立日期": "2005/02/28",
+"英文名稱": "BlackRock Global Fund - Japan Flexible Equity Fund A2 JPY"
+},
+"61AD": {
+"MoneyDJ代號": "SHZI1",
+"名稱": "貝萊德日本靈活股票基金 A2 美元",
+"成立日期": "2005/02/28",
+"英文名稱": "BlackRock Global Fund - Japan Flexible Equity Fund A2 USD"
+},
+"61AE": {
+"MoneyDJ代號": "SHZI2",
+"名稱": "貝萊德日本靈活股票基金 A2-EUR",
+"成立日期": "2005/02/28",
+"英文名稱": "BlackRock Global Fund - Japan Flexible Equity Fund A2 EUR"
+},
+"61AF": {
+"MoneyDJ代號": "SHZJ0",
+"名稱": "貝萊德環球動力股票基金 A2-USD",
+"成立日期": "2006/02/28",
+"英文名稱": "BlackRock Global Funds - Global Dynamic Equity Fund A2 USD"
+},
+"61AG": {
+"MoneyDJ代號": "SHZI9",
+"名稱": "貝萊德環球動力股票基金 A2-EUR",
+"成立日期": "2006/02/28",
+"英文名稱": "BlackRock Global Funds - Global Dynamic Equity Fund A2 EUR"
+},
+"61AH": {
+"MoneyDJ代號": "SHZJ3",
+"名稱": "貝萊德新興市場當地債券基金 A2-USD",
+"成立日期": "2007/02/02",
+"英文名稱": "BlackRock Global Fund - Emerging Markets Local Currency Bond Fund A2 USD"
+},
+"61AI": {
+"MoneyDJ代號": "SHZJ2",
+"名稱": "貝萊德新興市場當地債券基金 A2-EUR",
+"成立日期": "2007/02/02",
+"英文名稱": "BlackRock Global Fund - Emerging Markets Local Currency Bond Fund A2 EUR"
+},
+"61AJ": {
+"MoneyDJ代號": "SHZJ5",
+"名稱": "貝萊德新興市場當地債券基金 A3-USD",
+"成立日期": "2007/02/02",
+"英文名稱": "BlackRock Global Fund - Emerging Markets Local Currency Bond Fund A3 USD"
+},
+"61AK": {
+"MoneyDJ代號": "SHZJ4",
+"名稱": "貝萊德新興市場當地債券基金 A3-EUR",
+"成立日期": "2007/02/02",
+"英文名稱": "BlackRock Global Fund - Emerging Markets Local Currency Bond Fund A3 EUR"
+},
+"61AP": {
+"MoneyDJ代號": "SHZM4",
+"名稱": "貝萊德 ESG 社會責任多元資產基金 -A2 美元",
+"成立日期": "2010/04/16",
+"英文名稱": "BGF ESG Multi-Asset Fund Hedged A2 USD"
+},
+"61AQ": {
+"MoneyDJ代號": "SHZM3",
+"名稱": "貝萊德環球資產配置基金 HEDGED A2 澳幣",
+"成立日期": "2010/01/22",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund Hedged A2 AUD"
+},
+"61AR": {
+"MoneyDJ代號": "SHZL5",
+"名稱": "貝萊德中國基金 A2 美元",
+"成立日期": "2008/06/24",
+"英文名稱": "BlackRock Global Fund - China Fund A2 USD"
+},
+"61AS": {
+"MoneyDJ代號": "SHZL8",
+"名稱": "貝萊德環球企業債券基金 A2 美元",
+"成立日期": "2007/10/19",
+"英文名稱": "BlackRock Global Fund - Global Corporate Bond Fund A2 USD"
+},
+"61AT": {
+"MoneyDJ代號": "SHZM1",
+"名稱": "貝萊德世界債券基金 A3 美元",
+"成立日期": "2004/04/02",
+"英文名稱": "BlackRock Global Fund - World Bond Fund A3 USD"
+},
+"61AU": {
+"MoneyDJ代號": "SHZM7",
+"名稱": "貝萊德美元非投資等級債券基金 HEDGED A2 澳幣",
+"成立日期": "2011/03/04",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund Hedged A2 AUD"
+},
+"61AV": {
+"MoneyDJ代號": "SHZM6",
+"名稱": "貝萊德美元非投資等級債券基金 HEDGED A3 澳幣 ( 配息 )",
+"成立日期": "2011/03/04",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund Hedged A3 AUD"
+},
+"61AW": {
+"MoneyDJ代號": "SHZN0",
+"名稱": "貝萊德美元非投資等級債券基金 A6 美元 ( 穩定配息類別 )",
+"成立日期": "2012/02/01",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund A6 USD"
+},
+"61AX": {
+"MoneyDJ代號": "SHZN1",
+"名稱": "貝萊德亞洲老虎債券基金 A6 美元 ( 穩定配息 )",
+"成立日期": "2012/04/02",
+"英文名稱": "BlackRock Global Fund - Asian Tiger Bond Fund A6 USD"
+},
+"61AY": {
+"MoneyDJ代號": "SHZN2",
+"名稱": "貝萊德環球非投資等級債券基金 A6 美元 ( 穩定配息 )",
+"成立日期": "2012/04/02",
+"英文名稱": "BlackRock Global Fund - Global High Yield Bond Fund A6 USD"
+},
+"61AZ": {
+"MoneyDJ代號": "SHZN4",
+"名稱": "貝萊德環球企業債券基金 A6 美元 ( 穩定配息 )",
+"成立日期": "2012/06/06",
+"英文名稱": "BlackRock Global Fund - Global Corporate Bond Fund A6 USD"
+},
+"61BA": {
+"MoneyDJ代號": "SHZN5",
+"名稱": "貝萊德全球股票收益基金 A2 美元",
+"成立日期": "2010/11/12",
+"英文名稱": "BlackRock Global Fund - Global Equity Income Fund A2 USD"
+},
+"61BB": {
+"MoneyDJ代號": "SHZN6",
+"名稱": "貝萊德全球股票收益基金 A6 美元 ( 穩定配息 )",
+"成立日期": "2012/02/01",
+"英文名稱": "BlackRock Global Fund - Global Equity Income Fund A6 USD"
+},
+"61BC": {
+"MoneyDJ代號": "SHZN7",
+"名稱": "貝萊德全球股票收益基金 HEDGED A2 歐元",
+"成立日期": "2011/06/17",
+"英文名稱": "BlackRock Global Fund - Global Equity Income Fund Hedged A2 EUR"
+},
+"61BD": {
+"MoneyDJ代號": "SHZO1",
+"名稱": "貝萊德亞洲老虎債券基金 A8 多幣別穩定月配息股份 - 澳幣避險",
+"成立日期": "2013/02/20",
+"英文名稱": "BlackRock Global Fund - Asian Tiger Bond Fund A8 AUD Hedged"
+},
+"61BE": {
+"MoneyDJ代號": "SHZO5",
+"名稱": "貝萊德環球非投資等級債券基金 A8 多幣別穩定月配息股份 - 澳幣避險",
+"成立日期": "2013/02/20",
+"英文名稱": "BlackRock Global Fund - Global High Yield Bond Fund A8 AUD Hedged"
+},
+"61BF": {
+"MoneyDJ代號": "SHZO2",
+"名稱": "貝萊德美元非投資等級債券基金 A8 多幣別穩定月配息股份 - 澳幣避險",
+"成立日期": "2013/02/20",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund A8 AUD Hedged"
+},
+"61BG": {
+"MoneyDJ代號": "SHZO4",
+"名稱": "貝萊德環球企業債券基金 A8 多幣別穩定月配息股份 - 澳幣避險",
+"成立日期": "2013/02/20",
+"英文名稱": "BlackRock Global Fund - Global Corporate Bond Fund A8 AUD Hedged"
+},
+"61BH": {
+"MoneyDJ代號": "SHZO9",
+"名稱": "貝萊德日本特別時機基金 HEDGED A2 美元",
+"成立日期": "2013/05/15",
+"英文名稱": "BlackRock Global Fund - Japan Small & MidCap Opportunities Fund Hedged A2 USD"
+},
+"61BI": {
+"MoneyDJ代號": "SHZP2",
+"名稱": "貝萊德全球股票收益基金 A8 多幣別穩定月配息股份 - 澳幣避險",
+"成立日期": "2013/07/17",
+"英文名稱": "BlackRock Global Fund - Global Equity Income Fund A8 AUD Hedged"
+},
+"61BJ": {
+"MoneyDJ代號": "SHZP1",
+"名稱": "貝萊德日本靈活股票基金 HEDGED A2 美元",
+"成立日期": "2013/06/19",
+"英文名稱": "BlackRock Global Fund - Japan Flexible Equity Fund Hedged A2 USD"
+},
+"61BK": {
+"MoneyDJ代號": "SHZQ0",
+"名稱": "貝萊德環球債券特別時機基金 - A2 EUR",
+"成立日期": "--",
+"英文名稱": "BlackRock Global Funds-Fixed Income Global Opportunities Fund A2 EUR"
+},
+"61BL": {
+"MoneyDJ代號": "SHH09",
+"名稱": "貝萊德環球債券特別時機基金 A3-USD",
+"成立日期": "--",
+"英文名稱": "BlackRock Global Funds-Fixed Income Global Opportunities Fund A3 USD"
+},
+"61BM": {
+"MoneyDJ代號": "SHZQ1",
+"名稱": "貝萊德環球債券特別時機基金 -A3-EUR",
+"成立日期": "--",
+"英文名稱": "BlackRock Global Funds-Fixed Income Global Opportunities Fund A3 EUR"
+},
+"61BN": {
+"MoneyDJ代號": "SHZL9",
+"名稱": "貝萊德環球企業債券基金 HEDGED A2 歐元",
+"成立日期": "2007/10/19",
+"英文名稱": "BlackRock Global Fund - Global Corporate Bond Fund Hedged A2 EUR"
+},
+"61BO": {
+"MoneyDJ代號": "SHZ83",
+"名稱": "貝萊德美國增長型基金 A2 歐元",
+"成立日期": "2003/05/19",
+"英文名稱": "BlackRock Global Fund - US Growth Fund A2 EUR"
+},
+"61BP": {
+"MoneyDJ代號": "SHZQ3",
+"名稱": "貝萊德中國基金 HEDGED A2 澳幣",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - China Fund A2 AUD Hedged"
+},
+"61BQ": {
+"MoneyDJ代號": "SHZQ4",
+"名稱": "貝萊德智慧數據環球小型企業基金 HEDGED A2 澳幣",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - Systematic Global SmallCap Fund A2 AUD Hedged"
+},
+"61BR": {
+"MoneyDJ代號": "SHZQ5",
+"名稱": "貝萊德拉丁美洲基金 HEDGED A2 澳幣",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - Latin American Fund A2 AUD Hedged"
+},
+"61BS": {
+"MoneyDJ代號": "SHZQ6",
+"名稱": "貝萊德世界能源基金 HEDGED A2 澳幣",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - World Energy Fund A2 AUD Hedged"
+},
+"61BT": {
+"MoneyDJ代號": "SHZQ7",
+"名稱": "貝萊德美國中型企業價值基金 HEDGED A2 澳幣",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - US Mid-Cap Value Fund A2 AUD Hedged"
+},
+"61BU": {
+"MoneyDJ代號": "SHZQ8",
+"名稱": "貝萊德世界黃金基金 HEDGED A2 澳幣",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - World Gold Fund A2 AUD Hedged"
+},
+"61BV": {
+"MoneyDJ代號": "SHZQ9",
+"名稱": "貝萊德世界健康科學基金 HEDGED A2 澳幣",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - World Healthscience Fund A2 AUD Hedged"
+},
+"61BW": {
+"MoneyDJ代號": "SHZR0",
+"名稱": "貝萊德世界礦業基金 HEDGED A2 澳幣",
+"成立日期": "2014/03/26",
+"英文名稱": "BlackRock Global Fund - World Mining Fund A2 AUD Hedged"
+},
+"61BX": {
+"MoneyDJ代號": "SHZR1",
+"名稱": "貝萊德歐洲多元增長股票基金 HEDGED A2 澳幣",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Funds - European Blend Equity Fund A2 AUD Hedged"
+},
+"61BY": {
+"MoneyDJ代號": "SHZR9",
+"名稱": "貝萊德環球非投資等級債券基金 A8 多幣別穩定月配息股份 -- 南非幣避險",
+"成立日期": "2014/02/19",
+"英文名稱": "BlackRock Global Fund - Global High Yield Bond Fund A8 ZAR Hedged"
+},
+"61BZ": {
+"MoneyDJ代號": "SHZS1",
+"名稱": "貝萊德美元非投資等級債券基金 A8 多幣別穩定月配息股份 -- 南非幣避險",
+"成立日期": "2014/02/19",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund A8 ZAR Hedged"
+},
+"61CA": {
+"MoneyDJ代號": "SHZR5",
+"名稱": "貝萊德歐洲基金 HEDGED A2-USD",
+"成立日期": "2010/10/07",
+"英文名稱": "BlackRock Global Fund-European Fund Hedged A2 USD"
+},
+"61CB": {
+"MoneyDJ代號": "SHZR6",
+"名稱": "貝萊德歐洲基金 HEDGED A2-AUD",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - European Fund A2 AUD Hedged"
+},
+"61CC": {
+"MoneyDJ代號": "SHZR7",
+"名稱": "貝萊德歐洲價值型基金 HEDGED A2-USD",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - European Value Fund A2 USD Hedged"
+},
+"61CD": {
+"MoneyDJ代號": "SHZR8",
+"名稱": "貝萊德歐洲價值型基金 HEDGED A2-AUD",
+"成立日期": "2014/02/26",
+"英文名稱": "BlackRock Global Fund - European Value Fund A2 AUD Hedged"
+},
+"61CE": {
+"MoneyDJ代號": "SHZL7",
+"名稱": "貝萊德中國基金 HEDGED A2 歐元",
+"成立日期": "2008/06/24",
+"英文名稱": "BlackRock Global Fund - China Fund Hedged A2 EUR"
+},
+"61CF": {
+"MoneyDJ代號": "SHZS8",
+"名稱": "貝萊德歐洲多元增長股票基金 HEDGED A2 美元",
+"成立日期": "2013/09/25",
+"英文名稱": "BlackRock Global Funds - European Blend Equity Fund A2 USD Hedged"
+},
+"61CG": {
+"MoneyDJ代號": "SHZU0",
+"名稱": "貝萊德全球智慧數據股票入息基金 A2 美元",
+"成立日期": "2006/10/13",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund A2 USD"
+},
+"61CH": {
+"MoneyDJ代號": "SHZT9",
+"名稱": "貝萊德全球智慧數據股票入息基金 A6 美元 ( 穩定配息 )",
+"成立日期": "2014/10/08",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund A6 USD"
+},
+"61CI": {
+"MoneyDJ代號": "SHZT7",
+"名稱": "貝萊德全球智慧數據股票入息基金 A8 多幣別穩定月配息股份 - 澳幣避險",
+"成立日期": "2014/10/08",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund HedgedA8 AUD"
+},
+"61CJ": {
+"MoneyDJ代號": "SHZU1",
+"名稱": "貝萊德全球智慧數據股票入息基金 HEDGED A2 歐元",
+"成立日期": "2006/12/20",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund Hedged A2 EUR"
+},
+"61CK": {
+"MoneyDJ代號": "SHZS6",
+"名稱": "貝萊德歐元優質債券基金 HEDGED A2 美元",
+"成立日期": "2013/01/16",
+"英文名稱": "BlackRock Global Fund - Euro Bond Fund A2 USD Hedged"
+},
+"61CL": {
+"MoneyDJ代號": "SHZU7",
+"名稱": "貝萊德 ESG 社會責任多元資產基金 -A8 多幣別穩定月配息股份 - 美元幣避險",
+"成立日期": "2019/12/18",
+"英文名稱": "BGF ESG Multi-Asset Fund A8 USD Hedged"
+},
+"61CM": {
+"MoneyDJ代號": "SHZV3",
+"名稱": "貝萊德永續能源基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/10/19",
+"英文名稱": "BlackRock Global Fund - Sustainable Energy Fund A10 USD"
+},
+"61CN": {
+"MoneyDJ代號": "SHZV4",
+"名稱": "貝萊德世界能源基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/10/19",
+"英文名稱": "BlackRock Global Fund - World Energy Fund A10 USD"
+},
+"61CO": {
+"MoneyDJ代號": "SHZV7",
+"名稱": "貝萊德世界健康科學基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/10/26",
+"英文名稱": "BlackRock Global Fund - World Healthscience Fund A10 USD"
+},
+"61CP": {
+"MoneyDJ代號": "SHZV8",
+"名稱": "貝萊德世界礦業基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/10/26",
+"英文名稱": "BlackRock Global Fund - World Mining Fund A10 USD"
+},
+"61CQ": {
+"MoneyDJ代號": "SHZV9",
+"名稱": "貝萊德世界科技基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/10/26",
+"英文名稱": "BlackRock Global Fund - World Technology Fund A10 USD"
+},
+"61CR": {
+"MoneyDJ代號": "SHZW7",
+"名稱": "貝萊德新世代運輸基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/10/26",
+"英文名稱": "BlackRock Global Fund - Future Of Transport Fund A10 USD"
+},
+"61CS": {
+"MoneyDJ代號": "SHZW5",
+"名稱": "貝萊德新世代運輸基金 A2 歐元",
+"成立日期": "2021/10/27",
+"英文名稱": "BlackRock Global Fund - Future of Transport Fund A2 EUR"
+},
+"61CT": {
+"MoneyDJ代號": "SHZW6",
+"名稱": "貝萊德新世代運輸基金 Hedged A2 歐元",
+"成立日期": "2018/09/04",
+"英文名稱": "BlackRock Global Fund - Future Of Transport Fund A2 EUR Hedged"
+},
+"61CU": {
+"MoneyDJ代號": "SHZW4",
+"名稱": "貝萊德新世代運輸基金 A2 美元",
+"成立日期": "2018/09/04",
+"英文名稱": "BlackRock Global Fund - Future Of Transport Fund A2 USD"
+},
+"61CV": {
+"MoneyDJ代號": "SHZW8",
+"名稱": "貝萊德環球資產配置基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2023/07/19",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund A10 USD"
+},
+"61CW": {
+"MoneyDJ代號": "SHZW9",
+"名稱": "貝萊德環球資產配置基金 Hedged A10 澳幣 ( 總報酬穩定配息 )",
+"成立日期": "2023/07/19",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund A10 AUD Hedged"
+},
+"61CX": {
+"MoneyDJ代號": "SHZX0",
+"名稱": "貝萊德全球智慧數據股票入息基金 Hedged A6 日圓(穩定配息)",
+"成立日期": "2023/09/06",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund A6 JPY Hedged"
+},
+"61CY": {
+"MoneyDJ代號": "SHZX9",
+"名稱": "貝萊德新興市場中國除外基金 A2 歐元",
+"成立日期": "2024/05/13",
+"英文名稱": "BlackRock Global Fund - Emerging Markets Ex-China Fund A2 Hedged EUR"
+},
+"61CZ": {
+"MoneyDJ代號": "SHZX8",
+"名稱": "貝萊德新興市場中國除外基金 A2 美元",
+"成立日期": "2024/05/13",
+"英文名稱": "BlackRock Global Fund - Emerging Markets Ex-China Fund A2 USD"
+},
+"61DA": {
+"MoneyDJ代號": "SHZX7",
+"名稱": "貝萊德環球企業債券基金 Hedged A6 日圓 ( 穩定配息 )",
+"成立日期": "2023/12/20",
+"英文名稱": "BlackRock Global Fund - Global Corporate Bond Fund A6 JPY Hedged"
+},
+"61DB": {
+"MoneyDJ代號": "SHZX5",
+"名稱": "貝萊德環球非投資等級債券基金 Hedged A6 日圓 ( 穩定配息 )",
+"成立日期": "2023/12/20",
+"英文名稱": "BlackRock Global Fund - Global High Yield Bond Fund A6 JPY Hedged"
+},
+"61DC": {
+"MoneyDJ代號": "SHZX3",
+"名稱": "貝萊德美元非投資等級債券基金 Hedged A6 日圓 ( 穩定配息 )",
+"成立日期": "2023/12/20",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund A6 JPY Hedged"
+},
+"61DD": {
+"MoneyDJ代號": "SHZX1",
+"名稱": "貝萊德環球企業債券基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2023/11/15",
+"英文名稱": "BlackRock Global Fund - Global Corporate Bond Fund A10 USD"
+},
+"61DE": {
+"MoneyDJ代號": "SHZV2",
+"名稱": "貝萊德 ESG 社會責任多元資產基金 Hedged A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/03/30",
+"英文名稱": "BlackRock Global Fund - ESG Multi-Asset Fund A10 USD Hedged"
+},
+"61DF": {
+"MoneyDJ代號": "SHZX2",
+"名稱": "貝萊德美元非投資等級債券基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2023/12/20",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund A10 USD"
+},
+"61DG": {
+"MoneyDJ代號": "SHZZ8",
+"名稱": "貝萊德環球資產配置基金 HedgedA2 日圓",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund A2 JPY Hedged"
+},
+"61DH": {
+"MoneyDJ代號": "SHZA10",
+"名稱": "貝萊德環球資產配置基金 Hedged A10 日圓 ( 總報酬穩定配息 )",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund A10 JPY Hedged"
+},
+"61DI": {
+"MoneyDJ代號": "SHZZ0",
+"名稱": "貝萊德全球智慧數據股票入息基金 Hedged A2 日圓",
+"成立日期": "2024/05/08",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund A2 Hedged JPY"
+},
+"61DJ": {
+"MoneyDJ代號": "SHZV5",
+"名稱": "貝萊德世界金融基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/10/19",
+"英文名稱": "BlackRock Global Fund - World Financials Fund A10 USD"
+},
+"61DK": {
+"MoneyDJ代號": "SHZV6",
+"名稱": "貝萊德世界黃金基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2022/10/19",
+"英文名稱": "BlackRock Global Fund - World Gold Fund A10 USD"
+},
+"61DL": {
+"MoneyDJ代號": "SHZA19",
+"名稱": "貝萊德多元收益成長基金 A2 美元",
+"成立日期": "2018/02/06",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund A2 USD"
+},
+"61DM": {
+"MoneyDJ代號": "SHZA25",
+"名稱": "貝萊德多元收益成長基金 Hedged A2 日圓",
+"成立日期": "2025/02/26",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund A2 JPY Hedged"
+},
+"61DN": {
+"MoneyDJ代號": "SHZA20",
+"名稱": "貝萊德多元收益成長基金 A6 美元 ( 穩定配息 )",
+"成立日期": "2018/02/06",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund A6 USD"
+},
+"61DO": {
+"MoneyDJ代號": "SHZA26",
+"名稱": "貝萊德多元收益成長基金 Hedged A6 日圓 ( 穩定配息 )",
+"成立日期": "2023/09/06",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund A6 JPY Hedged"
+},
+"61DP": {
+"MoneyDJ代號": "SHZA28",
+"名稱": "貝萊德多元收益成長基金 Hedged A8 澳幣 ( 穩定配息 )",
+"成立日期": "2018/02/06",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund A8 AUD-Hedged"
+},
+"61DQ": {
+"MoneyDJ代號": "SHZA18",
+"名稱": "貝萊德多元收益成長基金 A11 美元 ( 強化穩定配息 )",
+"成立日期": "2025/02/26",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund A11 USD"
+},
+"61DR": {
+"MoneyDJ代號": "SHZA43",
+"名稱": "貝萊德全球智慧數據股票入息基金 A11 美元 ( 強化穩定配息 )",
+"成立日期": "2025/10/08",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund A11 USD"
+},
+"61DS": {
+"MoneyDJ代號": "SHZA47",
+"名稱": "貝萊德環球資產配置基金 A11 美元 ( 強化穩定配息 )",
+"成立日期": "2025/10/15",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund A11 USD"
+},
+"61DT": {
+"MoneyDJ代號": "SHZA48",
+"名稱": "貝萊德環球資產配置基金 Hedged A11 日圓 ( 強化穩定配息 )",
+"成立日期": "2025/10/15",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund A11 JPY Hedged"
+},
+"61DU": {
+"MoneyDJ代號": "SHZA54",
+"名稱": "貝萊德智慧數據收益成長基金 A2 美元",
+"成立日期": "2022/09/22",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund A2 USD"
+},
+"61DV": {
+"MoneyDJ代號": "SHZA60",
+"名稱": "貝萊德智慧數據收益成長基金 Hedged A2 日圓",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund A2 JPY Hedged"
+},
+"61DW": {
+"MoneyDJ代號": "SHZA55",
+"名稱": "貝萊德智慧數據收益成長基金 A6 美元 ( 穩定配息 )",
+"成立日期": "2022/09/22",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund A6 USD"
+},
+"61DX": {
+"MoneyDJ代號": "SHZA61",
+"名稱": "貝萊德智慧數據收益成長基金 Hedged A6 日圓 ( 穩定配息 )",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund A6 JPY Hedged"
+},
+"61DY": {
+"MoneyDJ代號": "SHZA62",
+"名稱": "貝萊德智慧數據收益成長基金 Hedged A8 澳幣 ( 穩定配息 )",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund A8 AUD Hedged"
+},
+"61DZ": {
+"MoneyDJ代號": "SHZA53",
+"名稱": "貝萊德智慧數據收益成長基金 A11 美元 ( 強化穩定配息 )",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund A11 USD"
+},
+"61EA": {
+"MoneyDJ代號": "SHZA77",
+"名稱": "貝萊德美國靈活股票基金 A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2026/05/06",
+"英文名稱": "BlackRock Global Funds - US Flexible Equity Fund A10 USD"
+},
+"61EB": {
+"MoneyDJ代號": "SHZA69",
+"名稱": "貝萊德世界科技基金 Hedged A2 日圓",
+"成立日期": "2019/02/27",
+"英文名稱": "BlackRock Global Funds - World Technology Fund A2 JPY Hedged"
+},
+"61EC": {
+"MoneyDJ代號": "SHZA74",
+"名稱": "貝萊德日本靈活股票基金 Hedged A10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/01/10",
+"英文名稱": "BlackRock Global Funds - Japan Flexible Equity Fund A10 USD Hedged"
+},
+"61ED": {
+"MoneyDJ代號": "SHZA79",
+"名稱": "貝萊德環球債券機會基金 A2 美元",
+"成立日期": "2007/01/31",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A2 USD"
+},
+"61EE": {
+"MoneyDJ代號": "SHZA86",
+"名稱": "貝萊德環球債券機會基金 Hedged A2 日圓",
+"成立日期": "2014/01/08",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A2 Hedged JPY"
+},
+"61EF": {
+"MoneyDJ代號": "SHZA80",
+"名稱": "貝萊德環球債券機會基金 A6 美元 ( 穩定配息 )",
+"成立日期": "2014/04/02",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A6 USD"
+},
+"61EG": {
+"MoneyDJ代號": "SHZA78",
+"名稱": "貝萊德環球債券機會基金 A11 美元 ( 強化穩定配息 )",
+"成立日期": "2026/01/14",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A11 USD"
+},
+"61EH": {
+"MoneyDJ代號": "SHZA84",
+"名稱": "貝萊德環球債券機會基金 Hedged A11 日圓 ( 強化穩定配息 )",
+"成立日期": "2026/01/14",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A11 JPY Hedged"
+},
+"AU01": {
+"MoneyDJ代號": "SHZY3",
+"名稱": "貝萊德世界能源基金 B2 美元",
+"成立日期": "2024/04/03",
+"英文名稱": "BlackRock Global Fund - World Energy Fund B2 USD"
+},
+"AU02": {
+"MoneyDJ代號": "SHZY4",
+"名稱": "貝萊德世界健康科學基金 B2 美元",
+"成立日期": "2024/04/03",
+"英文名稱": "BlackRock Global Fund - World Healthscience Fund B2 USD"
+},
+"AU03": {
+"MoneyDJ代號": "SHZY12",
+"名稱": "貝萊德美元非投資等級債券基金 Hedged B6 日圓 ( 穩定配息 )",
+"成立日期": "2024/04/03",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund B6 JPY Hedged"
+},
+"AU04": {
+"MoneyDJ代號": "SHZY10",
+"名稱": "貝萊德美元非投資等級債券基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/04/03",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund B10 USD"
+},
+"AU05": {
+"MoneyDJ代號": "SHZY13",
+"名稱": "貝萊德環球企業債券基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/04/03",
+"英文名稱": "BlackRock Global Fund - Global Corporate Bond Fund B10 USD"
+},
+"AU06": {
+"MoneyDJ代號": "SHZY1",
+"名稱": "貝萊德 ESG 社會責任多元資產基金 Hedged B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/03/27",
+"英文名稱": "BlackRock Global Fund - ESG Multi-Asset Fund B10 USD Hedged"
+},
+"AU07": {
+"MoneyDJ代號": "SHZY14",
+"名稱": "貝萊德環球資產配置基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/03/27",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund B10 USD"
+},
+"AU08": {
+"MoneyDJ代號": "SHZY7",
+"名稱": "貝萊德全球智慧數據股票入息基金 B6 美元 ( 穩定配息)",
+"成立日期": "2024/03/27",
+"英文名稱": "BlackRock Global Fund - Global Equity High Income Fund B6 USD"
+},
+"AU09": {
+"MoneyDJ代號": "SHZY9",
+"名稱": "貝萊德全球智慧數據股票入息基金 Hedged B6 日圓(穩定配息)",
+"成立日期": "2024/03/27",
+"英文名稱": "BlackRock Global Fund - Global Equity High Income Fund B6 JPY Hedged"
+},
+"AU10": {
+"MoneyDJ代號": "SHZY2",
+"名稱": "貝萊德世界科技基金 B2 美元",
+"成立日期": "2024/03/27",
+"英文名稱": "BlackRock Global Fund - World Technology Fund B2 USD"
+},
+"AU11": {
+"MoneyDJ代號": "SHZY6",
+"名稱": "貝萊德世界礦業基金 B2 美元",
+"成立日期": "2024/03/27",
+"英文名稱": "BlackRock Global Fund - World Mining Fund B2 USD"
+},
+"AU12": {
+"MoneyDJ代號": "SHZY5",
+"名稱": "貝萊德世界黃金基金 B2 美元",
+"成立日期": "2024/03/27",
+"英文名稱": "BlackRock Global Fund - World Gold Fund B2 USD"
+},
+"AU13": {
+"MoneyDJ代號": "SHZZ7",
+"名稱": "貝萊德環球資產配置基金 B2 美元",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund B2 USD"
+},
+"AU14": {
+"MoneyDJ代號": "SHZZ9",
+"名稱": "貝萊德環球資產配置基金 HedgedB2 日圓",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund B2 JPY Hedged"
+},
+"AU15": {
+"MoneyDJ代號": "SHZZ4",
+"名稱": "貝萊德美元非投資等級債券基金 B2 美元",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - US Dollar High Yield Bond Fund B2 USD"
+},
+"AU16": {
+"MoneyDJ代號": "SHZZ5",
+"名稱": "貝萊德環球企業債券基金 B2 美元",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Global Corporate Bond Fund B2 USD"
+},
+"AU17": {
+"MoneyDJ代號": "SHZZ2",
+"名稱": "貝萊德全球智慧數據股票入息基金 B2 美元",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund B2 USD"
+},
+"AU18": {
+"MoneyDJ代號": "SHZA11",
+"名稱": "貝萊德環球資產配置基金 Hedged B10 日圓 ( 總報酬穩定配息 )",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund B10 JPY Hedged"
+},
+"AU19": {
+"MoneyDJ代號": "SHZA17",
+"名稱": "貝萊德世界科技基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - World Technology Fund B10 USD"
+},
+"AU20": {
+"MoneyDJ代號": "SHZA13",
+"名稱": "貝萊德世界能源基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - World Energy Fund B10 USD"
+},
+"AU21": {
+"MoneyDJ代號": "SHZA14",
+"名稱": "貝萊德世界黃金基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - World Gold Fund B10 USD"
+},
+"AU22": {
+"MoneyDJ代號": "SHZA15",
+"名稱": "貝萊德世界健康科學基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - World Healthscience Fund B10 USD"
+},
+"AU23": {
+"MoneyDJ代號": "SHZA16",
+"名稱": "貝萊德世界礦業基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - World Mining Fund B10 USD"
+},
+"AU24": {
+"MoneyDJ代號": "SHZA12",
+"名稱": "貝萊德環球資產配置基金 Hedged B10 澳幣 ( 總報酬穩定配息 )",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund B10 AUD Hedged"
+},
+"AU25": {
+"MoneyDJ代號": "SHZA22",
+"名稱": "貝萊德多元收益成長基金 B2 美元",
+"成立日期": "2025/02/26",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund B2 USD"
+},
+"AU26": {
+"MoneyDJ代號": "SHZA30",
+"名稱": "貝萊德多元收益成長基金 Hedged B2 日圓",
+"成立日期": "2025/02/26",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund B2 JPY Hedged"
+},
+"AU27": {
+"MoneyDJ代號": "SHZA23",
+"名稱": "貝萊德多元收益成長基金 B6 美元 ( 穩定配息 )",
+"成立日期": "2024/11/27",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund B6 USD"
+},
+"AU28": {
+"MoneyDJ代號": "SHZA31",
+"名稱": "貝萊德多元收益成長基金 Hedged B6 日圓 ( 穩定配息 )",
+"成立日期": "2024/11/27",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund B6 JPY Hedged"
+},
+"AU29": {
+"MoneyDJ代號": "SHZA33",
+"名稱": "貝萊德多元收益成長基金 Hedged B8 澳幣 ( 穩定配息 )",
+"成立日期": "2024/11/27",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund B8 AUD Hedged"
+},
+"AU30": {
+"MoneyDJ代號": "SHZA21",
+"名稱": "貝萊德多元收益成長基金 B11 美元 ( 強化穩定配息 )",
+"成立日期": "2025/02/26",
+"英文名稱": "BlackRock Global Fund - Dynamic High Income Fund B11 USD"
+},
+"AU31": {
+"MoneyDJ代號": "SHZA44",
+"名稱": "貝萊德全球智慧數據股票入息基金 B11 美元 ( 強化穩定配息 )",
+"成立日期": "2025/10/08",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund B11 USD"
+},
+"AU32": {
+"MoneyDJ代號": "SHZA50",
+"名稱": "貝萊德環球資產配置基金 B11 美元 ( 強化穩定配息 )",
+"成立日期": "2025/10/15",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund B11 USD"
+},
+"AU33": {
+"MoneyDJ代號": "SHZA51",
+"名稱": "貝萊德環球資產配置基金 Hedged B11 日圓 ( 強化穩定配息 )",
+"成立日期": "2025/10/15",
+"英文名稱": "BlackRock Global Fund - Global Allocation Fund B11 JPY Hedged"
+},
+"AU34": {
+"MoneyDJ代號": "SHZA67",
+"名稱": "貝萊德世界金融基金 B2 美元",
+"成立日期": "2025/07/16",
+"英文名稱": "BlackRock Global Funds - World Financials Fund B2 USD"
+},
+"AU35": {
+"MoneyDJ代號": "SHZA68",
+"名稱": "貝萊德世界金融基金 B10 美元 ( 總報酬穩定配息)",
+"成立日期": "2025/07/16",
+"英文名稱": "BlackRock Global Funds - World Financials Fund B10 USD"
+},
+"AU36": {
+"MoneyDJ代號": "SHZZ3",
+"名稱": "貝萊德全球智慧數據股票入息基金 Hedged B2 日圓",
+"成立日期": "2024/12/18",
+"英文名稱": "BlackRock Global Fund - Systematic Global Equity High Income Fund B2 JPY Hedged"
+},
+"AU37": {
+"MoneyDJ代號": "SHZA57",
+"名稱": "貝萊德智慧數據收益成長基金 B2 美元",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund B2 USD"
+},
+"AU38": {
+"MoneyDJ代號": "SHZA64",
+"名稱": "貝萊德智慧數據收益成長基金 Hedged B2 日圓",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund B2 JPY Hedged"
+},
+"AU39": {
+"MoneyDJ代號": "SHZA58",
+"名稱": "貝萊德智慧數據收益成長基金 B6 美元 ( 穩定配息 )",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund B6 USD"
+},
+"AU40": {
+"MoneyDJ代號": "SHZA65",
+"名稱": "貝萊德智慧數據收益成長基金 Hedged B6 日圓 ( 穩定配息 )",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund B6 JPY Hedged"
+},
+"AU41": {
+"MoneyDJ代號": "SHZA66",
+"名稱": "貝萊德智慧數據收益成長基金 Hedged B8 澳幣 ( 穩定配息 )",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund B8 AUD Hedged"
+},
+"AU42": {
+"MoneyDJ代號": "SHZA56",
+"名稱": "貝萊德智慧數據收益成長基金 B11 美元 ( 強化穩定配息 )",
+"成立日期": "2025/08/27",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth Fund B11 USD"
+},
+"AU43": {
+"MoneyDJ代號": "SHZA75",
+"名稱": "貝萊德美國靈活股票基金 B2 美元",
+"成立日期": "2026/05/06",
+"英文名稱": "BlackRock Global Funds - US Flexible Equity Fund B2 USD"
+},
+"AU44": {
+"MoneyDJ代號": "SHZA76",
+"名稱": "貝萊德美國靈活股票基金 B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2026/05/06",
+"英文名稱": "BlackRock Global Funds - US Flexible Equity Fund B10 USD"
+},
+"AU45": {
+"MoneyDJ代號": "SHZA70",
+"名稱": "貝萊德世界科技基金 Hedged B2 日圓",
+"成立日期": "2025/07/16",
+"英文名稱": "BlackRock Global Funds - World Technology Fund B2 JPY Hedged"
+},
+"AU46": {
+"MoneyDJ代號": "SHZA71",
+"名稱": "貝萊德日本靈活股票基金 B2 美元",
+"成立日期": "2025/07/16",
+"英文名稱": "BlackRock Global Funds - Japan Flexible Equity Fund B2 USD"
+},
+"AU47": {
+"MoneyDJ代號": "SHZA72",
+"名稱": "貝萊德日本靈活股票基金 B2 日圓",
+"成立日期": "2025/07/16",
+"英文名稱": "BlackRock Global Funds - Japan Flexible Equity Fund B2 JPY"
+},
+"AU48": {
+"MoneyDJ代號": "SHZA73",
+"名稱": "貝萊德日本靈活股票基金 Hedged B10 美元 ( 總報酬穩定配息 )",
+"成立日期": "2025/07/16",
+"英文名稱": "BlackRock Global Funds - Japan Flexible Equity Fund B10 USD Hedged"
+},
+"AU49": {
+"MoneyDJ代號": "SHZA82",
+"名稱": "貝萊德環球債券機會基金 B2 美元",
+"成立日期": "2026/01/14",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B2 USD"
+},
+"AU50": {
+"MoneyDJ代號": "SHZA89",
+"名稱": "貝萊德環球債券機會基金 Hedged B2 日圓",
+"成立日期": "2026/01/14",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B2 JPY Hedged"
+},
+"AU51": {
+"MoneyDJ代號": "SHZA83",
+"名稱": "貝萊德環球債券機會基金 B6 美元 ( 穩定配息 )",
+"成立日期": "2026/01/14",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B6 USD"
+},
+"AU52": {
+"MoneyDJ代號": "SHZA81",
+"名稱": "貝萊德環球債券機會基金 B11 美元 ( 強化穩定配息 )",
+"成立日期": "2026/01/14",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B11 USD"
+},
+"AU53": {
+"MoneyDJ代號": "SHZA87",
+"名稱": "貝萊德環球債券機會基金 Hedged B11 日圓 ( 強化穩定配息 )",
+"成立日期": "2026/01/14",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B11 JPY Hedged"
+}
+},
+"國泰": {
+"00400001": {
+"MoneyDJ代號": "SHZ17",
+"名稱": "貝萊德拉丁美洲基金A2美元",
+"英文名稱": "BlackRock Global Funds - Latin American Fund A2"
+},
+"00400002": {
+"MoneyDJ代號": "SHZ12",
+"名稱": "貝萊德美國中型企業價值基金A2美元",
+"英文名稱": "BlackRock Global Funds - US Mid-Cap Value Fund A2"
+},
+"00400003": {
+"MoneyDJ代號": "SHZ64",
+"名稱": "貝萊德美國價值型基金A2美元",
+"英文名稱": "BlackRock Global Funds - US Basic Value Fund A2"
+},
+"00400008": {
+"MoneyDJ代號": "SHZ69",
+"名稱": "貝萊德歐洲價值型基金A2歐元",
+"英文名稱": "BlackRock Global Funds - European Value Fund A2"
+},
+"00400010": {
+"MoneyDJ代號": "SHZ10",
+"名稱": "貝萊德環球前瞻股票基金A2美元",
+"英文名稱": "BlackRock Global Funds - Global Long-Horizon Equity Fund A2"
+},
+"00400011": {
+"MoneyDJ代號": "SHZ53",
+"名稱": "貝萊德世界黃金基金A2歐元",
+"英文名稱": "BlackRock Global Funds - World Gold Fund A2"
+},
+"00400012": {
+"MoneyDJ代號": "SHZ19",
+"名稱": "貝萊德世界礦業基金A2美元",
+"英文名稱": "BlackRock Global Funds - World Mining Fund A2"
+},
+"00400013": {
+"MoneyDJ代號": "SHZ71",
+"名稱": "貝萊德世界科技基金A2美元",
+"英文名稱": "BlackRock Global Funds - World Technology Fund A2"
+},
+"00400015": {
+"MoneyDJ代號": "SHZ11",
+"名稱": "貝萊德日本特別時機基金A2美元",
+"英文名稱": "BlackRock Global Funds - Japan Small & MidCap Opportunities Fund A2"
+},
+"00400017": {
+"MoneyDJ代號": "SHZ38",
+"名稱": "貝萊德環球非投資等級債券基金HedgedA2歐元(基金主要投資於符合美國Rule144A規定之私募性質債券)",
+"英文名稱": "BlackRock Global Funds - Global High Yield Bond Fund A2 EUR Hedged"
+},
+"00400018": {
+"MoneyDJ代號": "SHZ92",
+"名稱": "貝萊德環球非投資等級債券基金HedgedA3歐元(基金主要投資於符合美國Rule144A規定之私募性質債券)",
+"英文名稱": "BlackRock Global Funds - Global High Yield Bond Fund A3 EUR Hedged"
+},
+"00400019": {
+"MoneyDJ代號": "SHZ24",
+"名稱": "貝萊德環球政府債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - Global Government Bond Fund A2"
+},
+"00400020": {
+"MoneyDJ代號": "SHZ26",
+"名稱": "貝萊德歐元優質債券基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Euro Bond A2"
+},
+"00400023": {
+"MoneyDJ代號": "SHZ77",
+"名稱": "貝萊德美元優質債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - US Dollar Bond Fund A2"
+},
+"00400024": {
+"MoneyDJ代號": "SHZ81",
+"名稱": "貝萊德美元非投資等級債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A2"
+},
+"00400025": {
+"MoneyDJ代號": "SHZ98",
+"名稱": "貝萊德美元非投資等級債券基金A3美元",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A3"
+},
+"00400028": {
+"MoneyDJ代號": "SHZ54",
+"名稱": "貝萊德世界礦業基金A2歐元",
+"英文名稱": "BlackRock Global Funds - World Mining Fund A2"
+},
+"00400029": {
+"MoneyDJ代號": "SHZA6",
+"名稱": "貝萊德世界能源基金A2美元",
+"英文名稱": "BlackRock Global Funds - World Energy Fund A2"
+},
+"00400030": {
+"MoneyDJ代號": "SHZA7",
+"名稱": "貝萊德世界能源基金A2歐元",
+"英文名稱": "BlackRock Global Funds - World Energy Fund A2"
+},
+"00400031": {
+"MoneyDJ代號": "SHZB2",
+"名稱": "貝萊德環球資產配置基金A2美元",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund A2"
+},
+"00400032": {
+"MoneyDJ代號": "SHZB3",
+"名稱": "貝萊德環球資產配置基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund A2"
+},
+"00400033": {
+"MoneyDJ代號": "SHZ46",
+"名稱": "貝萊德拉丁美洲基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Latin American Fund A2"
+},
+"00400034": {
+"MoneyDJ代號": "SHZ52",
+"名稱": "貝萊德美國中型企業價值基金A2歐元",
+"英文名稱": "BlackRock Global Funds - US Mid-Cap Value Fund A2"
+},
+"00400035": {
+"MoneyDJ代號": "SHZ65",
+"名稱": "貝萊德美國價值型基金A2歐元",
+"英文名稱": "BlackRock Global Funds - US Basic Value Fund A2"
+},
+"00400036": {
+"MoneyDJ代號": "SHZ62",
+"名稱": "貝萊德環球非投資等級債券基金A2美元(基金主要投資於符合美國Rule144A規定之私募性質債券)",
+"英文名稱": "BlackRock Global Funds - Global High Yield Bond Fund A2"
+},
+"00400039": {
+"MoneyDJ代號": "SHZ67",
+"名稱": "貝萊德美國增長型基金A2美元",
+"英文名稱": "BlackRock Global Funds - US Growth Fund A2"
+},
+"00400040": {
+"MoneyDJ代號": "SHZ83",
+"名稱": "貝萊德美國增長型基金A2歐元",
+"英文名稱": "BlackRock Global Funds - US Growth Fund A2"
+},
+"00400043": {
+"MoneyDJ代號": "SHZ68",
+"名稱": "貝萊德歐洲價值型基金A2美元",
+"英文名稱": "BlackRock Global Funds - European Value Fund A2"
+},
+"00400044": {
+"MoneyDJ代號": "SHZM3",
+"名稱": "貝萊德環球資產配置基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund A2 AUD Hedged"
+},
+"00400045": {
+"MoneyDJ代號": "SHZ34",
+"名稱": "貝萊德歐元市場基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Euro-Markets Fund A2"
+},
+"00400046": {
+"MoneyDJ代號": "SHZ42",
+"名稱": "貝萊德歐元市場基金A2美元",
+"英文名稱": "BlackRock Global Funds - Euro-Markets Fund A2"
+},
+"00400047": {
+"MoneyDJ代號": "SHZ02",
+"名稱": "貝萊德歐洲基金A2美元",
+"英文名稱": "BlackRock Global Funds - European Fund A2"
+},
+"00400048": {
+"MoneyDJ代號": "SHZ43",
+"名稱": "貝萊德歐洲基金A2歐元",
+"英文名稱": "BlackRock Global Funds - European Fund A2"
+},
+"00400049": {
+"MoneyDJ代號": "SHZ48",
+"名稱": "貝萊德英國基金A2美元",
+"英文名稱": "BlackRock Global Funds - United Kingdom Fund A2"
+},
+"00400052": {
+"MoneyDJ代號": "SHZ50",
+"名稱": "貝萊德環球前瞻股票基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Global Long-Horizon Equity Fund A2"
+},
+"00400055": {
+"MoneyDJ代號": "SHZA2",
+"名稱": "貝萊德智慧數據環球小型企業基金A2美元",
+"英文名稱": "BlackRock Global Funds - Systematic Global SmallCap Fund A2"
+},
+"00400056": {
+"MoneyDJ代號": "SHZA3",
+"名稱": "貝萊德智慧數據環球小型企業基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Systematic Global SmallCap Fund A2"
+},
+"00400057": {
+"MoneyDJ代號": "SHZ72",
+"名稱": "貝萊德世界科技基金A2歐元",
+"英文名稱": "BlackRock Global Funds - World Technology Fund A2"
+},
+"00400058": {
+"MoneyDJ代號": "SHZJ5",
+"名稱": "貝萊德新興市場當地債券基金A3美元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Local Currency Bond Fund A3"
+},
+"00400059": {
+"MoneyDJ代號": "SHZA4",
+"名稱": "貝萊德永續能源基金A2美元",
+"英文名稱": "BlackRock Global Funds - Sustainable Energy Fund A2"
+},
+"00400060": {
+"MoneyDJ代號": "SHZA5",
+"名稱": "貝萊德永續能源基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Sustainable Energy Fund A2"
+},
+"00400061": {
+"MoneyDJ代號": "SHZB0",
+"名稱": "貝萊德世界健康科學基金A2美元",
+"英文名稱": "BlackRock Global Funds - World Healthscience Fund A2"
+},
+"00400062": {
+"MoneyDJ代號": "SHZB1",
+"名稱": "貝萊德世界健康科學基金A2歐元",
+"英文名稱": "BlackRock Global Funds - World Healthscience Fund A2"
+},
+"00400063": {
+"MoneyDJ代號": "SHZA8",
+"名稱": "貝萊德世界金融基金A2美元",
+"英文名稱": "BlackRock Global Funds - World Financials Fund A2"
+},
+"00400064": {
+"MoneyDJ代號": "SHZA9",
+"名稱": "貝萊德世界金融基金A2歐元",
+"英文名稱": "BlackRock Global Funds - World Financials Fund A2"
+},
+"00400066": {
+"MoneyDJ代號": "SHZ51",
+"名稱": "貝萊德日本特別時機基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Japan Small & MidCap Opportunities Fund A2"
+},
+"00400067": {
+"MoneyDJ代號": "SHZ35",
+"名稱": "貝萊德ESG社會責任多元資產基金A2歐元",
+"英文名稱": "BlackRock Global Funds - ESG Multi-Asset Fund A2"
+},
+"00400069": {
+"MoneyDJ代號": "SHZI6",
+"名稱": "貝萊德環球政府債券基金HedgedA2歐元",
+"英文名稱": "BlackRock Global Funds - Global Government Bond Fund A2 EUR Hedged"
+},
+"00400070": {
+"MoneyDJ代號": "SHZ08",
+"名稱": "貝萊德英國基金A2英鎊",
+"英文名稱": "BlackRock Global Funds - United Kingdom Fund A2"
+},
+"00400071": {
+"MoneyDJ代號": "SHZ59",
+"名稱": "貝萊德歐元優質債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - Euro Bond A2"
+},
+"00400072": {
+"MoneyDJ代號": "SHZ18",
+"名稱": "貝萊德世界黃金基金A2美元",
+"英文名稱": "BlackRock Global Funds - World Gold Fund A2"
+},
+"00400073": {
+"MoneyDJ代號": "SHZF2",
+"名稱": "貝萊德美國靈活股票基金A2美元",
+"英文名稱": "BlackRock Global Funds - US Flexible Equity Fund A2"
+},
+"00400074": {
+"MoneyDJ代號": "SHZF3",
+"名稱": "貝萊德美國靈活股票基金A2歐元",
+"英文名稱": "BlackRock Global Funds - US Flexible Equity Fund A2"
+},
+"00400075": {
+"MoneyDJ代號": "SHZF5",
+"名稱": "貝萊德歐洲多元增長股票基金A2歐元",
+"英文名稱": "BlackRock Global Funds - European Blend Equity Fund A2"
+},
+"00400076": {
+"MoneyDJ代號": "SHZF4",
+"名稱": "貝萊德歐洲多元增長股票基金A2美元",
+"英文名稱": "BlackRock Global Funds - European Blend Equity Fund A2"
+},
+"00400077": {
+"MoneyDJ代號": "SHZ16",
+"名稱": "貝萊德新興市場基金A2美元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Fund A2"
+},
+"00400078": {
+"MoneyDJ代號": "SHZF6",
+"名稱": "貝萊德新興市場基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Fund A2"
+},
+"00400081": {
+"MoneyDJ代號": "SHZG2",
+"名稱": "貝萊德亞洲老虎債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - Asian Tiger Bond Fund A2"
+},
+"00400084": {
+"MoneyDJ代號": "SHZG3",
+"名稱": "貝萊德亞洲老虎債券基金A3美元",
+"英文名稱": "BlackRock Global Funds - Asian Tiger Bond Fund A3"
+},
+"00400085": {
+"MoneyDJ代號": "SHZ93",
+"名稱": "貝萊德環球非投資等級債券基金A3美元(基金主要投資於符合美國Rule144A規定之私募性質債券)",
+"英文名稱": "BlackRock Global Funds - Global High Yield Bond Fund A3"
+},
+"00400087": {
+"MoneyDJ代號": "SHZH1",
+"名稱": "貝萊德日本特別時機基金A2日圓",
+"英文名稱": "BlackRock Global Funds - Japan Small & MidCap Opportunities Fund A2"
+},
+"00400090": {
+"MoneyDJ代號": "SHZH5",
+"名稱": "貝萊德歐洲靈活股票基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Continental European Flexible Fund Class A2"
+},
+"00400091": {
+"MoneyDJ代號": "SHZH8",
+"名稱": "貝萊德印度基金A2美元",
+"英文名稱": "BlackRock Global Funds - India Fund A2"
+},
+"00400092": {
+"MoneyDJ代號": "SHZH9",
+"名稱": "貝萊德印度基金A2歐元",
+"英文名稱": "BlackRock Global Funds - India Fund A2"
+},
+"00400093": {
+"MoneyDJ代號": "SHZI0",
+"名稱": "貝萊德日本靈活股票基金A2日圓",
+"英文名稱": "BlackRock Global Funds - Japan Flexible Equity Fund A2"
+},
+"00400094": {
+"MoneyDJ代號": "SHZI1",
+"名稱": "貝萊德日本靈活股票基金A2美元",
+"英文名稱": "BlackRock Global Funds - Japan Flexible Equity Fund A2"
+},
+"00400095": {
+"MoneyDJ代號": "SHZI2",
+"名稱": "貝萊德日本靈活股票基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Japan Flexible Equity Fund A2"
+},
+"00400096": {
+"MoneyDJ代號": "SHZJ0",
+"名稱": "貝萊德環球動力股票基金A2美元",
+"英文名稱": "BlackRock Global Funds - Global Dynamic Equity Fund A2"
+},
+"00400097": {
+"MoneyDJ代號": "SHZI9",
+"名稱": "貝萊德環球動力股票基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Global Dynamic Equity Fund A2"
+},
+"00400098": {
+"MoneyDJ代號": "SHZL8",
+"名稱": "貝萊德環球企業債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund A2 USD"
+},
+"00400099": {
+"MoneyDJ代號": "SHZL9",
+"名稱": "貝萊德環球企業債券基金HedgedA2歐元",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund A2 EUR Hedged"
+},
+"00400100": {
+"MoneyDJ代號": "SHZL1",
+"名稱": "貝萊德新興市場債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Bond Fund A2"
+},
+"00400101": {
+"MoneyDJ代號": "SHZL0",
+"名稱": "貝萊德新興市場債券基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Bond Fund A2"
+},
+"00400102": {
+"MoneyDJ代號": "SHZK7",
+"名稱": "貝萊德亞洲巨龍基金A2美元",
+"英文名稱": "BlackRock Global Funds - Asian Dragon Fund A2"
+},
+"00400103": {
+"MoneyDJ代號": "SHZK5",
+"名稱": "貝萊德亞洲巨龍基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Asian Dragon Fund A2"
+},
+"00400104": {
+"MoneyDJ代號": "SHZL5",
+"名稱": "貝萊德中國基金A2美元",
+"英文名稱": "BlackRock Global Funds - China Fund A2"
+},
+"00400105": {
+"MoneyDJ代號": "SHZL7",
+"名稱": "貝萊德中國基金HedgedA2歐元",
+"英文名稱": "BlackRock Global Funds - China Fund A2 EUR Hedged"
+},
+"00400106": {
+"MoneyDJ代號": "SHZL3",
+"名稱": "貝萊德新興市場債券基金A3美元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Bond Fund A3"
+},
+"00400107": {
+"MoneyDJ代號": "SHZL2",
+"名稱": "貝萊德新興市場債券基金A3歐元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Bond Fund A3"
+},
+"00400108": {
+"MoneyDJ代號": "SHZ94",
+"名稱": "貝萊德環球政府債券基金A3美元",
+"英文名稱": "BlackRock Global Funds - Global Government Bond Fund A3"
+},
+"00400109": {
+"MoneyDJ代號": "SHZI7",
+"名稱": "貝萊德環球政府債券基金HedgedA3歐元",
+"英文名稱": "BlackRock Global Funds - Global Government Bond Fund A3 EUR Hedged"
+},
+"00400110": {
+"MoneyDJ代號": "SHZM4",
+"名稱": "貝萊德ESG社會責任多元資產基金HedgedA2美元",
+"英文名稱": "BlackRock Global Funds - ESG Multi-Asset Fund A2 USD Hedged"
+},
+"00400112": {
+"MoneyDJ代號": "SHZ73",
+"名稱": "貝萊德世界科技基金A2英鎊",
+"英文名稱": "BlackRock Global Funds - World Technology Fund A2"
+},
+"00400113": {
+"MoneyDJ代號": "SHZK6",
+"名稱": "貝萊德亞洲巨龍基金A2英鎊",
+"英文名稱": "BlackRock Global Funds - Asian Dragon Fund A2"
+},
+"00400114": {
+"MoneyDJ代號": "SHZ95",
+"名稱": "貝萊德歐元優質債券基金A3歐元",
+"英文名稱": "BlackRock Global Funds - Euro Bond Fund A3"
+},
+"00400115": {
+"MoneyDJ代號": "SHZ96",
+"名稱": "貝萊德歐元優質債券基金A3美元",
+"英文名稱": "BlackRock Global Funds - Euro Bond Fund A3"
+},
+"00400116": {
+"MoneyDJ代號": "SHZM7",
+"名稱": "貝萊德美元非投資等級債券基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A2 AUD Hedged"
+},
+"00400117": {
+"MoneyDJ代號": "SHZM6",
+"名稱": "貝萊德美元非投資等級債券基金HedgedA3澳幣",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A3 AUD Hedged"
+},
+"00400118": {
+"MoneyDJ代號": "SHZN0",
+"名稱": "貝萊德美元非投資等級債券基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A6"
+},
+"00400121": {
+"MoneyDJ代號": "SHZN1",
+"名稱": "貝萊德亞洲老虎債券基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Asian Tiger Bond Fund A6"
+},
+"00400122": {
+"MoneyDJ代號": "SHZN4",
+"名稱": "貝萊德環球企業債券基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund A6 USD"
+},
+"00400123": {
+"MoneyDJ代號": "SHZN2",
+"名稱": "貝萊德環球非投資等級債券基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global High Yield Bond Fund A6"
+},
+"00400124": {
+"MoneyDJ代號": "SHZN3",
+"名稱": "貝萊德新興市場債券基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Bond Fund A6"
+},
+"00400127": {
+"MoneyDJ代號": "SHZN5",
+"名稱": "貝萊德全球股票收益基金A2美元",
+"英文名稱": "BlackRock Global Funds - Global Equity Income Fund A2"
+},
+"00400128": {
+"MoneyDJ代號": "SHZN6",
+"名稱": "貝萊德全球股票收益基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Equity Income Fund A6"
+},
+"00400129": {
+"MoneyDJ代號": "SHZN7",
+"名稱": "貝萊德全球股票收益基金HedgedA2歐元",
+"英文名稱": "BlackRock Global Funds - Global Equity Income Fund A2 EUR Hedged"
+},
+"00400130": {
+"MoneyDJ代號": "SHZO1",
+"名稱": "貝萊德亞洲老虎債券基金A8多幣別穩定月配息股份-澳幣避險",
+"英文名稱": "BlackRock Global Funds - Asian Tiger Bond Fund A8 AUD Hedged"
+},
+"00400131": {
+"MoneyDJ代號": "SHZO2",
+"名稱": "貝萊德美元非投資等級債券基金A8多幣別穩定月配息股份-澳幣避險",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A8 AUD Hedged"
+},
+"00400132": {
+"MoneyDJ代號": "SHZO5",
+"名稱": "貝萊德環球非投資等級債券基金A8多幣別穩定月配息股份-澳幣避險",
+"英文名稱": "BlackRock Global Funds - Global High Yield Bond Fund A8 AUD Hedged"
+},
+"00400133": {
+"MoneyDJ代號": "SHZO9",
+"名稱": "貝萊德日本特別時機基金HedgedA2美元",
+"英文名稱": "BlackRock Global Funds - Japan Small & MidCap Opportunities Fund A2 USD Hedged"
+},
+"00400134": {
+"MoneyDJ代號": "SHZP1",
+"名稱": "貝萊德日本靈活股票基金HedgedA2美元",
+"英文名稱": "BlackRock Global Funds - Japan Flexible Equity Fund A2 USD Hedged"
+},
+"00400138": {
+"MoneyDJ代號": "SHZP2",
+"名稱": "貝萊德全球股票收益基金A8多幣別穩定月配息股份-澳幣避險",
+"英文名稱": "BlackRock Global Funds - Global Equity Income Fund A8 AUD Hedged"
+},
+"00400139": {
+"MoneyDJ代號": "SHZS1",
+"名稱": "貝萊德美元非投資等級債券基金A8多幣別穩定月配息股份-南非幣避險",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A8 ZAR Hedged"
+},
+"00400140": {
+"MoneyDJ代號": "SHZR9",
+"名稱": "貝萊德環球非投資等級債券基金A8多幣別穩定月配息股份-南非幣避險",
+"英文名稱": "BlackRock Global Funds - Global High Yield Bond Fund A8 ZAR Hedged"
+},
+"00400141": {
+"MoneyDJ代號": "SHZR7",
+"名稱": "貝萊德歐洲價值型基金HedgedA2美元",
+"英文名稱": "BlackRock Global Funds - European Value Fund A2 USD Hedged"
+},
+"00400142": {
+"MoneyDJ代號": "SHZS0",
+"名稱": "貝萊德亞洲老虎債券基金A8多幣別穩定月配息股份-南非幣避險",
+"英文名稱": "BlackRock Global Funds - Asian Tiger Bond Fund A8 ZAR Hedged"
+},
+"00400146": {
+"MoneyDJ代號": "SHZQ3",
+"名稱": "貝萊德中國基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - China Fund A2 AUD Hedged"
+},
+"00400147": {
+"MoneyDJ代號": "SHZS5",
+"名稱": "貝萊德新興市場債券基金A8多幣別穩定月配息股份-南非幣避險",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Bond Fund A8 Hedged"
+},
+"00400148": {
+"MoneyDJ代號": "SHZQ8",
+"名稱": "貝萊德世界黃金基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - World Gold Fund A2 AUD Hedged"
+},
+"00400149": {
+"MoneyDJ代號": "SHZS3",
+"名稱": "貝萊德全球股票收益基金A8多幣別穩定月配息股份-南非幣避險",
+"英文名稱": "BlackRock Global Funds - Global Equity Income Fund A8 ZAR Hedged"
+},
+"00400150": {
+"MoneyDJ代號": "SHZR0",
+"名稱": "貝萊德世界礦業基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - World Mining Fund A2 AUD Hedged"
+},
+"00400151": {
+"MoneyDJ代號": "SHZS7",
+"名稱": "貝萊德歐元市場基金HedgedA2美元",
+"英文名稱": "BlackRock Global Funds - Euro-Markets Fund A2 USD Hedged"
+},
+"00400152": {
+"MoneyDJ代號": "SHZS8",
+"名稱": "貝萊德歐洲多元增長股票基金HedgedA2美元",
+"英文名稱": "BlackRock Global Funds - European Blend Equity Fund A2 USD Hedged"
+},
+"00400153": {
+"MoneyDJ代號": "SHZR5",
+"名稱": "貝萊德歐洲基金HedgedA2美元",
+"英文名稱": "BlackRock Global Funds - European Fund A2 USD Hedged"
+},
+"00400154": {
+"MoneyDJ代號": "SHZQ6",
+"名稱": "貝萊德世界能源基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - World Energy Fund A2 AUD Hedged"
+},
+"00400155": {
+"MoneyDJ代號": "SHZR4",
+"名稱": "貝萊德亞洲巨龍基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - Asian Dragon Fund A2 AUD Hedged"
+},
+"00400156": {
+"MoneyDJ代號": "SHZU0",
+"名稱": "貝萊德全球智慧數據股票入息基金A2美元",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A2"
+},
+"00400157": {
+"MoneyDJ代號": "SHZU1",
+"名稱": "貝萊德全球智慧數據股票入息基金HedgedA2歐元",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A2 Hedged EUR"
+},
+"00400158": {
+"MoneyDJ代號": "SHZT9",
+"名稱": "貝萊德全球智慧數據股票入息基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A6"
+},
+"00400159": {
+"MoneyDJ代號": "SHZT7",
+"名稱": "貝萊德全球智慧數據股票入息基金A8多幣別穩定月配息股份-澳幣避險",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A8 Hedged"
+},
+"00400160": {
+"MoneyDJ代號": "SHZT8",
+"名稱": "貝萊德全球智慧數據股票入息基金A8多幣別穩定月配息股份-紐西蘭幣避險",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A8 NZD Hedged"
+},
+"00400161": {
+"MoneyDJ代號": "SHZJ3",
+"名稱": "貝萊德新興市場當地債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Local Currency Bond Fund A2"
+},
+"00400162": {
+"MoneyDJ代號": "SHZO3",
+"名稱": "貝萊德新興市場債券基金A8多幣別穩定月配息股份-澳幣避險",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Bond Fund A8 AUD Hedged"
+},
+"00400163": {
+"MoneyDJ代號": "SHZU2",
+"名稱": "貝萊德新興市場股票收益基金A2美元",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Equity Income Fund A2"
+},
+"00400164": {
+"MoneyDJ代號": "SHZU3",
+"名稱": "貝萊德新興市場股票收益基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Emerging Markets Equity Income Fund A6G"
+},
+"00400165": {
+"MoneyDJ代號": "SHH16",
+"名稱": "貝萊德中國基金A2港幣",
+"英文名稱": "BlackRock Global Funds - China Fund A2"
+},
+"00400166": {
+"MoneyDJ代號": "SHZM0",
+"名稱": "貝萊德世界債券基金A2美元",
+"英文名稱": "BlackRock Global Funds - World Bond Fund A2"
+},
+"00400167": {
+"MoneyDJ代號": "SHZS6",
+"名稱": "貝萊德歐元優質債券基金HedgedA2美元",
+"英文名稱": "BlackRock Global Funds - Euro Bond Fund A2 USD Hedged"
+},
+"00400168": {
+"MoneyDJ代號": "SHZQ5",
+"名稱": "貝萊德拉丁美洲基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - Latin American Fund A2 AUD Hedged"
+},
+"00400169": {
+"MoneyDJ代號": "SHZT2",
+"名稱": "貝萊德拉丁美洲基金HedgedA2港幣",
+"英文名稱": "BlackRock Global Funds - Latin American Fund A2 HKD Hedged"
+},
+"00400170": {
+"MoneyDJ代號": "SHZ97",
+"名稱": "貝萊德美元優質債券基金A3美元",
+"英文名稱": "BlackRock Global Funds - US Dollar Bond Fund A3"
+},
+"00400171": {
+"MoneyDJ代號": "SHZO4",
+"名稱": "貝萊德環球企業債券基金A8多幣別穩定月配息股份-澳幣避險",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund A8 AUD Hedged"
+},
+"00400172": {
+"MoneyDJ代號": "SHZU7",
+"名稱": "貝萊德ESG社會責任多元資產基金A8多幣別穩定月配息股份-美元幣避險",
+"英文名稱": "BlackRock Global Funds - ESG Multi-Asset Fund A8 USD Hedged"
+},
+"00400173": {
+"MoneyDJ代號": "SHZQ9",
+"名稱": "貝萊德世界健康科學基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - World Healthscience Fund A2 AUD Hedged"
+},
+"00400174": {
+"MoneyDJ代號": "SHZU8",
+"名稱": "貝萊德ESG社會責任多元資產基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - ESG Multi-Asset Fund A2 AUD Hedged Acc"
+},
+"00400175": {
+"MoneyDJ代號": "SHZU9",
+"名稱": "貝萊德ESG社會責任多元資產基金HedgedA2南非幣",
+"英文名稱": "BlackRock Global Funds - ESG Multi-Asset Fund A2 ZAR Hedged Acc"
+},
+"00400176": {
+"MoneyDJ代號": "SHZV0",
+"名稱": "貝萊德世界科技基金HedgedA2澳幣",
+"英文名稱": "BlackRock Global Funds - World Technology Fund A2 AUD Hedged Acc"
+},
+"00400177": {
+"MoneyDJ代號": "SHZV1",
+"名稱": "貝萊德全球智慧數據股票入息基金A8多幣別穩定月配息股份-南非幣避險",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A8 ZAR Hedged Inc"
+},
+"00400178": {
+"MoneyDJ代號": "SHZV2",
+"名稱": "貝萊德ESG社會責任多元資產基金HedgedA10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - ESG Multi-Asset Fund A10 USD Hedged Inc"
+},
+"00400179": {
+"MoneyDJ代號": "SHZV9",
+"名稱": "貝萊德世界科技基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Technology Fund A10"
+},
+"00400180": {
+"MoneyDJ代號": "SHZV4",
+"名稱": "貝萊德世界能源基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Energy Fund A10"
+},
+"00400181": {
+"MoneyDJ代號": "SHZV8",
+"名稱": "貝萊德世界礦業基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Mining Fund A10"
+},
+"00400182": {
+"MoneyDJ代號": "SHZV7",
+"名稱": "貝萊德世界健康科學基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Healthscience Fund A10"
+},
+"00400183": {
+"MoneyDJ代號": "SHZV6",
+"名稱": "貝萊德世界黃金基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Gold Fund A10"
+},
+"00400184": {
+"MoneyDJ代號": "SHZW1",
+"名稱": "貝萊德中國基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - China Fund A10"
+},
+"00400185": {
+"MoneyDJ代號": "SHZW4",
+"名稱": "貝萊德新世代運輸基金A2美元",
+"英文名稱": "BlackRock Global Funds - Future of Transport Fund A2"
+},
+"00400186": {
+"MoneyDJ代號": "SHZW6",
+"名稱": "貝萊德新世代運輸基金HedgedA2歐元",
+"英文名稱": "BlackRock Global Funds - Future of Transport Fund A2 EUR Hedged"
+},
+"00400187": {
+"MoneyDJ代號": "SHZW7",
+"名稱": "貝萊德新世代運輸基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - Future of Transport Fund A10"
+},
+"00400188": {
+"MoneyDJ代號": "SHZW5",
+"名稱": "貝萊德新世代運輸基金A2歐元",
+"英文名稱": "BlackRock Global Funds - Future of Transport Fund A2"
+},
+"00400189": {
+"MoneyDJ代號": "SHZX0",
+"名稱": "貝萊德全球智慧數據股票入息基金HedgedA6日圓(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A6 JPY Hedged Inc"
+},
+"00400192": {
+"MoneyDJ代號": "SHZX3",
+"名稱": "貝萊德美元非投資等級債券基金HedgedA6日圓(穩定配息)",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A6 JPY Hedged"
+},
+"00400193": {
+"MoneyDJ代號": "SHZX7",
+"名稱": "貝萊德環球企業債券基金HedgedA6日圓(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund A6 JPY Hedged"
+},
+"00400194": {
+"MoneyDJ代號": "SHZX2",
+"名稱": "貝萊德美元非投資等級債券基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund A10"
+},
+"00400195": {
+"MoneyDJ代號": "SHZX1",
+"名稱": "貝萊德環球企業債券基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund A10"
+},
+"00400196": {
+"MoneyDJ代號": "SHZW8",
+"名稱": "貝萊德環球資產配置基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund A10"
+},
+"00400197": {
+"MoneyDJ代號": "SHZV5",
+"名稱": "貝萊德世界金融基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Financials Fund A10"
+},
+"00400198": {
+"MoneyDJ代號": "SHZZ0",
+"名稱": "貝萊德全球智慧數據股票入息基金HedgedA2日圓",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A2 JPY Hedged Acc"
+},
+"00400199": {
+"MoneyDJ代號": "SHZA43",
+"名稱": "貝萊德全球智慧數據股票入息基金A11美元(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A11 USD"
+},
+"00400200": {
+"MoneyDJ代號": "SHZA54",
+"名稱": "貝萊德智慧數據收益成長基金A2美元",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth A2 Acc"
+},
+"00400201": {
+"MoneyDJ代號": "SHZA55",
+"名稱": "貝萊德智慧數據收益成長基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth A6 USD Inc"
+},
+"00400202": {
+"MoneyDJ代號": "SHZA61",
+"名稱": "貝萊德智慧數據收益成長基金HedgedA6日圓(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth A6 JPY Hedged Inc"
+},
+"00400203": {
+"MoneyDJ代號": "SHZA53",
+"名稱": "貝萊德智慧數據收益成長基金A11美元(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth A11 Inc"
+},
+"00400204": {
+"MoneyDJ代號": "SHZA45",
+"名稱": "貝萊德全球智慧數據股票入息基金HedgedA11南非幣(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund A11 ZAR Hedged"
+},
+"00400205": {
+"MoneyDJ代號": "SHZA47",
+"名稱": "貝萊德環球資產配置基金A11美元(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund A11"
+},
+"00400206": {
+"MoneyDJ代號": "SHZA48",
+"名稱": "貝萊德環球資產配置基金HedgedA11日圓(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund A11 JPY Hedged"
+},
+"00400207": {
+"MoneyDJ代號": "SHZA49",
+"名稱": "貝萊德環球資產配置基金HedgedA11南非幣(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund A11 ZAR Hedged"
+},
+"00400208": {
+"MoneyDJ代號": "SHZA80",
+"名稱": "貝萊德環球債券機會基金A6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A6 USD"
+},
+"00400209": {
+"MoneyDJ代號": "SHZA78",
+"名稱": "貝萊德環球債券機會基金A11美元(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A11"
+},
+"00400210": {
+"MoneyDJ代號": "SHZA84",
+"名稱": "貝萊德環球債券機會基金HedgedA11日圓(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A11 JPY Hedged"
+},
+"00400211": {
+"MoneyDJ代號": "SHZA79",
+"名稱": "貝萊德環球債券機會基金A2美元",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A2"
+},
+"00400212": {
+"MoneyDJ代號": "SHZA86",
+"名稱": "貝萊德環球債券機會基金HedgedA2日圓",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A2 JPY Hedged"
+},
+"00400213": {
+"MoneyDJ代號": "SHZA77",
+"名稱": "貝萊德美國靈活股票基金A10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - US Flexible Equity Fund A10"
+},
+"00400214": {
+"MoneyDJ代號": "SHZA85",
+"名稱": "貝萊德環球債券機會基金HedgedA11南非幣(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund A11 ZAR Hedged"
+},
+"0040B001": {
+"MoneyDJ代號": "SHZY7",
+"名稱": "貝萊德全球智慧數據股票入息基金B6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund B6 USD Acc"
+},
+"0040B002": {
+"MoneyDJ代號": "SHZY9",
+"名稱": "貝萊德全球智慧數據股票入息基金HedgedB6日圓(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund B6 JPY Hedged Acc"
+},
+"0040B003": {
+"MoneyDJ代號": "SHZY8",
+"名稱": "貝萊德全球智慧數據股票入息基金B8多幣別穩定月配息股份-南非幣避險",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund B8 ZAR Hedged Acc"
+},
+"0040B004": {
+"MoneyDJ代號": "SHZY10",
+"名稱": "貝萊德美元非投資等級債券基金B10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund B10"
+},
+"0040B005": {
+"MoneyDJ代號": "SHZY12",
+"名稱": "貝萊德美元非投資等級債券基金HedgedB6日圓(穩定配息)",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund B6 JPY Hedged"
+},
+"0040B006": {
+"MoneyDJ代號": "SHZY11",
+"名稱": "貝萊德美元非投資等級債券基金B8多幣別穩定月配息股份-南非幣避險",
+"英文名稱": "BlackRock Global Funds - US Dollar High Yield Bond Fund B8 ZAR Hedged"
+},
+"0040B007": {
+"MoneyDJ代號": "SHZY13",
+"名稱": "貝萊德環球企業債券基金B10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund B10"
+},
+"0040B008": {
+"MoneyDJ代號": "SHZY2",
+"名稱": "貝萊德世界科技基金B2美元",
+"英文名稱": "BlackRock Global Funds - BGF World Technology Fund B2"
+},
+"0040B009": {
+"MoneyDJ代號": "SHZY6",
+"名稱": "貝萊德世界礦業基金B2美元",
+"英文名稱": "BlackRock Global Funds - World Mining B2"
+},
+"0040B010": {
+"MoneyDJ代號": "SHZY3",
+"名稱": "貝萊德世界能源基金B2美元",
+"英文名稱": "BlackRock Global Funds - World Energy Fund B2"
+},
+"0040B011": {
+"MoneyDJ代號": "SHZY5",
+"名稱": "貝萊德世界黃金基金B2美元",
+"英文名稱": "BlackRock Global Funds - World Gold Fund B2"
+},
+"0040B012": {
+"MoneyDJ代號": "SHZY4",
+"名稱": "貝萊德世界健康科學基金B2美元",
+"英文名稱": "BlackRock Global Funds - World Healthscience Fund B2"
+},
+"0040B013": {
+"MoneyDJ代號": "SHZY14",
+"名稱": "貝萊德環球資產配置基金B10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund B10"
+},
+"0040B014": {
+"MoneyDJ代號": "SHZY1",
+"名稱": "貝萊德ESG社會責任多元資產基金HedgedB10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - ESG Multi-Asset Fund B10 USD Hedged Acc"
+},
+"0040B015": {
+"MoneyDJ代號": "SHZZ2",
+"名稱": "貝萊德全球智慧數據股票入息基金B2美元",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund B2 USD Acc"
+},
+"0040B016": {
+"MoneyDJ代號": "SHZZ3",
+"名稱": "貝萊德全球智慧數據股票入息基金HedgedB2日圓",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund B2 JPY Hedged Acc"
+},
+"0040B017": {
+"MoneyDJ代號": "SHZZ5",
+"名稱": "貝萊德環球企業債券基金B2美元",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund B2"
+},
+"0040B018": {
+"MoneyDJ代號": "SHZZ6",
+"名稱": "貝萊德環球企業債券基金HedgedB6日圓(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Corporate Bond Fund B6 JPY Hedged"
+},
+"0040B019": {
+"MoneyDJ代號": "SHZA17",
+"名稱": "貝萊德世界科技基金B10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - BGF World Technology Fund B10"
+},
+"0040B020": {
+"MoneyDJ代號": "SHZA44",
+"名稱": "貝萊德全球智慧數據股票入息基金B11美元(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund B11 USD"
+},
+"0040B021": {
+"MoneyDJ代號": "SHZA57",
+"名稱": "貝萊德智慧數據收益成長基金B2美元",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth B2 Acc"
+},
+"0040B022": {
+"MoneyDJ代號": "SHZA58",
+"名稱": "貝萊德智慧數據收益成長基金B6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth B6 Inc"
+},
+"0040B023": {
+"MoneyDJ代號": "SHZA65",
+"名稱": "貝萊德智慧數據收益成長基金HedgedB6日圓(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth B6 JPY Inc Hedged"
+},
+"0040B024": {
+"MoneyDJ代號": "SHZA56",
+"名稱": "貝萊德智慧數據收益成長基金B11美元(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Income & Growth B11 USD Inc"
+},
+"0040B025": {
+"MoneyDJ代號": "SHZA46",
+"名稱": "貝萊德全球智慧數據股票入息基金HedgedB11南非幣(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Systematic Global Equity High Income Fund B11 ZAR Hedged"
+},
+"0040B026": {
+"MoneyDJ代號": "SHZA50",
+"名稱": "貝萊德環球資產配置基金B11美元(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund B11"
+},
+"0040B027": {
+"MoneyDJ代號": "SHZA14",
+"名稱": "貝萊德世界黃金基金B10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Gold Fund B10"
+},
+"0040B028": {
+"MoneyDJ代號": "SHZA16",
+"名稱": "貝萊德世界礦業基金B10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Mining B10"
+},
+"0040B029": {
+"MoneyDJ代號": "SHZA51",
+"名稱": "貝萊德環球資產配置基金HedgedB11日圓(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund B11 JPY Hedged"
+},
+"0040B030": {
+"MoneyDJ代號": "SHZA52",
+"名稱": "貝萊德環球資產配置基金HedgedB11南非幣(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Global Allocation Fund B11 ZAR Hedged"
+},
+"0040B031": {
+"MoneyDJ代號": "SHZA83",
+"名稱": "貝萊德環球債券機會基金B6美元(穩定配息)",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B6"
+},
+"0040B032": {
+"MoneyDJ代號": "SHZA81",
+"名稱": "貝萊德環球債券機會基金B11美元(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B11"
+},
+"0040B033": {
+"MoneyDJ代號": "SHZA87",
+"名稱": "貝萊德環球債券機會基金HedgedB11日圓(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B11 JPY Hedged"
+},
+"0040B034": {
+"MoneyDJ代號": "SHZA82",
+"名稱": "貝萊德環球債券機會基金B2美元",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B2"
+},
+"0040B035": {
+"MoneyDJ代號": "SHZA89",
+"名稱": "貝萊德環球債券機會基金HedgedB2日圓",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B2 JPY Hedged"
+},
+"0040B036": {
+"MoneyDJ代號": "SHZA76",
+"名稱": "貝萊德美國靈活股票基金B10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - US Flexible Equity Fund B10"
+},
+"0040B037": {
+"MoneyDJ代號": "SHZA88",
+"名稱": "貝萊德環球債券機會基金HedgedB11南非幣(強化穩定配息)",
+"英文名稱": "BlackRock Global Funds - Fixed Income Global Opportunities Fund B11 ZAR Hedged"
+},
+"0040B038": {
+"MoneyDJ代號": "SHZA15",
+"名稱": "貝萊德世界健康科學基金B10美元(總報酬穩定配息)",
+"英文名稱": "BlackRock Global Funds - World Healthscience Fund Class B10"
+},
+"10280001": {
+"MoneyDJ代號": "ACBR01",
+"名稱": "貝萊德寶利基金",
+"英文名稱": "BlackRock Baoli Fund"
+},
+"10280021": {
+"MoneyDJ代號": "ACBR26",
+"名稱": "貝萊德全方位資產收益組合基金-累積類型(台幣)",
+"英文名稱": "BlackRock Global Multi-Asset Income Fund of Funds A TWD"
+},
+"10280022": {
+"MoneyDJ代號": "ACBR27",
+"名稱": "貝萊德全方位資產收益組合基金-月配類型(台幣)",
+"英文名稱": "BlackRock Global Multi-Asset Income Fund of Funds B TWD"
+},
+"10280023": {
+"MoneyDJ代號": "ACBR29",
+"名稱": "貝萊德全方位資產收益組合基金-月配類型(美元)",
+"英文名稱": "BlackRock Global Multi-Asset Income Fund of Funds B USD"
+},
+"10280024": {
+"MoneyDJ代號": "ACBR28",
+"名稱": "貝萊德全方位資產收益組合基金-累積類型(美元)",
+"英文名稱": "BlackRock Global Multi-Asset Income Fund of Funds A USD"
+},
+"10280025": {
+"MoneyDJ代號": "ACBR30",
+"名稱": "貝萊德全方位資產收益組合基金-月配類型(人民幣)",
+"英文名稱": "BlackRock Global Multi-Asset Income Fund of Funds B CNH"
+},
+"10280026": {
+"MoneyDJ代號": "ACBR31",
+"名稱": "貝萊德享退休系列2030目標日期組合基金",
+"英文名稱": "BlackRock LifePath Series - 2030 Target Date Fund of Funds TWD"
+},
+"10280027": {
+"MoneyDJ代號": "ACBR32",
+"名稱": "貝萊德享退休系列2040目標日期組合基金",
+"英文名稱": "BlackRock LifePath Series - 2040 Target Date Fund of Funds TWD"
+},
+"10280028": {
+"MoneyDJ代號": "ACBR33",
+"名稱": "貝萊德享退休系列2050目標日期組合基金-A類型",
+"英文名稱": "BlackRock LifePath Series - 2050 Target Date Fund of Funds TWD"
+},
+"10280029": {
+"MoneyDJ代號": "ACBR35",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A累積類型(台幣)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds Class A TWD"
+},
+"10280030": {
+"MoneyDJ代號": "ACBR36",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A累積類型(美元)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds (Class A USD Acc)"
+},
+"10280031": {
+"MoneyDJ代號": "ACBR37",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A累積類型(人民幣)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds (Class A RMB Acc)"
+},
+"10280032": {
+"MoneyDJ代號": "ACBR38",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A月配類型(台幣)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds (Class A TWD Dis)"
+},
+"10280033": {
+"MoneyDJ代號": "ACBR39",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A月配類型(美元)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds (Class A USD Dis)"
+},
+"10280034": {
+"MoneyDJ代號": "ACBR40",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A月配類型(人民幣)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds (Class A RMB Dis)"
+},
+"10280035": {
+"MoneyDJ代號": "ACBR45",
+"名稱": "貝萊德iShares安碩0-3月美國國庫證券指數基金-A月配類型(台幣)",
+"英文名稱": "BlackRock iShares 0-3 Month US Treasury Securities Index Fund- A TWD Dis"
+},
+"10280036": {
+"MoneyDJ代號": "ACBR47",
+"名稱": "貝萊德iShares安碩0-3月美國國庫證券指數基金-A月配類型(美元)",
+"英文名稱": "BlackRock iShares 0-3 Month US Treasury Securities Index Fund- A USD Dis"
+},
+"10280037": {
+"MoneyDJ代號": "ACBR44",
+"名稱": "貝萊德iShares安碩0-3月美國國庫證券指數基金-A累積類型(台幣)",
+"英文名稱": "BlackRock iShares 0-3 Month US Treasury Securities Index Fund- A TWD Acc"
+},
+"10280038": {
+"MoneyDJ代號": "ACBR46",
+"名稱": "貝萊德iShares安碩0-3月美國國庫證券指數基金-A累積類型(美元)",
+"英文名稱": "BlackRock iShares 0-3 Month US Treasury Securities Index Fund - A USD Acc"
+},
+"1028B001": {
+"MoneyDJ代號": "ACBR41",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-N月配類型(台幣)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds (Class N TWD Dis)"
+},
+"1028B002": {
+"MoneyDJ代號": "ACBR42",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-N月配類型(美元)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds (Class N USD Dis)"
+},
+"1028B003": {
+"MoneyDJ代號": "ACBR43",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-N月配類型(人民幣)",
+"英文名稱": "BlackRock Global Dynamic Trends Multi-Asset Fund of funds (Class N RMB Dis)"
+}
+},
+"玉山": {
+"5002": {
+"MoneyDJ代號": "ACBR01",
+"名稱": "貝萊德寶利基金"
+},
+"5009": {
+"MoneyDJ代號": "ACBR26",
+"名稱": "貝萊德全方位資產收益組合基金-累積類型(台幣)"
+},
+"5010": {
+"MoneyDJ代號": "ACBR27",
+"名稱": "貝萊德全方位資產收益組合基金-月配類型(台幣)"
+},
+"5011": {
+"MoneyDJ代號": "ACBR31",
+"名稱": "貝萊德享退休系列2030目標日期組合基金"
+},
+"5012": {
+"MoneyDJ代號": "ACBR32",
+"名稱": "貝萊德享退休系列2040目標日期組合基金"
+},
+"5013": {
+"MoneyDJ代號": "ACBR33",
+"名稱": "貝萊德享退休系列2050目標日期組合基金-A類型"
+},
+"5014": {
+"MoneyDJ代號": "ACBR35",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A累積類型(台幣)"
+},
+"5015": {
+"MoneyDJ代號": "ACBR38",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A月配類型(台幣)"
+},
+"6107": {
+"MoneyDJ代號": "ACBR28",
+"名稱": "貝萊德全方位資產收益組合基金-累積類型(美元)"
+},
+"6108": {
+"MoneyDJ代號": "ACBR29",
+"名稱": "貝萊德全方位資產收益組合基金-月配類型(美元)"
+},
+"6109": {
+"MoneyDJ代號": "ACBR30",
+"名稱": "貝萊德全方位資產收益組合基金-月配類型(人民幣)"
+},
+"6110": {
+"MoneyDJ代號": "ACBR36",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A累積類型(美元)"
+},
+"6111": {
+"MoneyDJ代號": "ACBR39",
+"名稱": "貝萊德環球動態趨勢多元資產組合基金-A月配類型(美元)"
+},
+"AG01": {
+"MoneyDJ代號": "SHZ17",
+"名稱": "貝萊德拉丁美洲基金A2美元"
+},
+"AG02": {
+"MoneyDJ代號": "SHZ64",
+"名稱": "貝萊德美國價值型基金A2美元"
+},
+"AG03": {
+"MoneyDJ代號": "SHZF2",
+"名稱": "貝萊德美國靈活股票基金A2美元"
+},
+"AG05": {
+"MoneyDJ代號": "SHZ67",
+"名稱": "貝萊德美國增長型基金A2美元"
+},
+"AG06": {
+"MoneyDJ代號": "SHZ12",
+"名稱": "貝萊德美國中型企業價值基金A2美元"
+},
+"AG08": {
+"MoneyDJ代號": "SHZ33",
+"名稱": "貝萊德新興歐洲基金A2歐元"
+},
+"AG09": {
+"MoneyDJ代號": "SHZ34",
+"名稱": "貝萊德歐元市場基金A2歐元"
+},
+"AG10": {
+"MoneyDJ代號": "SHZ43",
+"名稱": "貝萊德歐洲基金A2歐元"
+},
+"AG11": {
+"MoneyDJ代號": "SHZF5",
+"名稱": "貝萊德歐洲多元增長股票基金A2歐元"
+},
+"AG13": {
+"MoneyDJ代號": "SHZ69",
+"名稱": "貝萊德歐洲價值型基金A2歐元"
+},
+"AG14": {
+"MoneyDJ代號": "SHZ08",
+"名稱": "貝萊德英國基金A2英鎊"
+},
+"AG15": {
+"MoneyDJ代號": "SHZ16",
+"名稱": "貝萊德新興市場基金A2美元"
+},
+"AG18": {
+"MoneyDJ代號": "SHZ10",
+"名稱": "貝萊德環球前瞻股票基金A2美元"
+},
+"AG19": {
+"MoneyDJ代號": "SHZA2",
+"名稱": "貝萊德智慧數據環球小型企業基金A2美元"
+},
+"AG20": {
+"MoneyDJ代號": "SHZA4",
+"名稱": "貝萊德永續能源基金A2美元"
+},
+"AG21": {
+"MoneyDJ代號": "SHZA6",
+"名稱": "貝萊德世界能源基金A2美元"
+},
+"AG22": {
+"MoneyDJ代號": "SHZA8",
+"名稱": "貝萊德世界金融基金A2美元"
+},
+"AG23": {
+"MoneyDJ代號": "SHZ18",
+"名稱": "貝萊德世界黃金基金A2美元"
+},
+"AG24": {
+"MoneyDJ代號": "SHZB0",
+"名稱": "貝萊德世界健康科學基金A2美元"
+},
+"AG25": {
+"MoneyDJ代號": "SHZ19",
+"名稱": "貝萊德世界礦業基金A2美元"
+},
+"AG26": {
+"MoneyDJ代號": "SHZ71",
+"名稱": "貝萊德世界科技基金A2美元"
+},
+"AG28": {
+"MoneyDJ代號": "SHZ11",
+"名稱": "貝萊德日本特別時機基金A2美元"
+},
+"AG30": {
+"MoneyDJ代號": "SHZB2",
+"名稱": "貝萊德環球資產配置基金A2美元"
+},
+"AG33": {
+"MoneyDJ代號": "SHZ38",
+"名稱": "貝萊德環球非投資等級債券基金Hedged A2歐元(基金主要投資於符合美國Rule 144A規定之私募性質債券)"
+},
+"AG34": {
+"MoneyDJ代號": "SHZ24",
+"名稱": "貝萊德環球政府債券基金A2美元"
+},
+"AG35": {
+"MoneyDJ代號": "SHZG2",
+"名稱": "貝萊德亞洲老虎債券基金A2美元"
+},
+"AG37": {
+"MoneyDJ代號": "SHZ26",
+"名稱": "貝萊德歐元優質債券基金A2歐元"
+},
+"AG39": {
+"MoneyDJ代號": "SHZ77",
+"名稱": "貝萊德美元優質債券基金A2美元"
+},
+"AG40": {
+"MoneyDJ代號": "SHZ81",
+"名稱": "貝萊德美元非投資等級債券基金A2美元"
+},
+"AG42": {
+"MoneyDJ代號": "SHZ30",
+"名稱": "貝萊德美元儲備基金A2美元"
+},
+"AG44": {
+"MoneyDJ代號": "SHZ35",
+"名稱": "貝萊德ESG社會責任多元資產基金A2歐元"
+},
+"AG46": {
+"MoneyDJ代號": "SHZ92",
+"名稱": "貝萊德環球非投資等級債券基金Hedged A3歐元(基金主要投資於符合美國Rule 144A規定之私募性質債券)"
+},
+"AG47": {
+"MoneyDJ代號": "SHZ94",
+"名稱": "貝萊德環球政府債券基金A3美元"
+},
+"AG48": {
+"MoneyDJ代號": "SHZG3",
+"名稱": "貝萊德亞洲老虎債券基金A3美元"
+},
+"AG49": {
+"MoneyDJ代號": "SHZ95",
+"名稱": "貝萊德歐元優質債券基金A3歐元"
+},
+"AG51": {
+"MoneyDJ代號": "SHZ97",
+"名稱": "貝萊德美元優質債券基金A3美元"
+},
+"AG52": {
+"MoneyDJ代號": "SHZ98",
+"名稱": "貝萊德美元非投資等級債券基金A3美元"
+},
+"AG55": {
+"MoneyDJ代號": "SHZ46",
+"名稱": "貝萊德拉丁美洲基金A2歐元"
+},
+"AG57": {
+"MoneyDJ代號": "SHZI6",
+"名稱": "貝萊德環球政府債券基金Hedged A2歐元"
+},
+"AG58": {
+"MoneyDJ代號": "SHZI7",
+"名稱": "貝萊德環球政府債券基金Hedged A3歐元"
+},
+"AG59": {
+"MoneyDJ代號": "SHZL5",
+"名稱": "貝萊德中國基金A2美元"
+},
+"AG60": {
+"MoneyDJ代號": "SHZL7",
+"名稱": "貝萊德中國基金Hedged A2歐元"
+},
+"AG61": {
+"MoneyDJ代號": "SHZK7",
+"名稱": "貝萊德亞洲巨龍基金A2美元"
+},
+"AG62": {
+"MoneyDJ代號": "SHZ40",
+"名稱": "貝萊德新興歐洲基金A2美元"
+},
+"AG63": {
+"MoneyDJ代號": "SHZK5",
+"名稱": "貝萊德亞洲巨龍基金A2歐元"
+},
+"AG64": {
+"MoneyDJ代號": "SHZL1",
+"名稱": "貝萊德新興市場債券基金A2美元"
+},
+"AG65": {
+"MoneyDJ代號": "SHZL3",
+"名稱": "貝萊德新興市場債券基金A3美元"
+},
+"AG66": {
+"MoneyDJ代號": "SHZL2",
+"名稱": "貝萊德新興市場債券基金A3歐元"
+},
+"AG67": {
+"MoneyDJ代號": "SHZM0",
+"名稱": "貝萊德世界債券基金A2美元"
+},
+"AG68": {
+"MoneyDJ代號": "SHZM1",
+"名稱": "貝萊德世界債券基金A3美元"
+},
+"AG69": {
+"MoneyDJ代號": "SHZF6",
+"名稱": "貝萊德新興市場基金A2歐元"
+},
+"AG70": {
+"MoneyDJ代號": "SHZM2",
+"名稱": "貝萊德世界債券基金Hedged A2歐元"
+},
+"AG71": {
+"MoneyDJ代號": "SHZL8",
+"名稱": "貝萊德環球企業債券基金A2美元"
+},
+"AG73": {
+"MoneyDJ代號": "SHZA3",
+"名稱": "貝萊德智慧數據環球小型企業基金A2歐元"
+},
+"AG74": {
+"MoneyDJ代號": "SHZA5",
+"名稱": "貝萊德永續能源基金A2歐元"
+},
+"AG75": {
+"MoneyDJ代號": "SHZA7",
+"名稱": "貝萊德世界能源基金A2歐元"
+},
+"AG76": {
+"MoneyDJ代號": "SHZA9",
+"名稱": "貝萊德世界金融基金A2歐元"
+},
+"AG77": {
+"MoneyDJ代號": "SHZ53",
+"名稱": "貝萊德世界黃金基金A2歐元"
+},
+"AG78": {
+"MoneyDJ代號": "SHZB1",
+"名稱": "貝萊德世界健康科學基金A2歐元"
+},
+"AG79": {
+"MoneyDJ代號": "SHZ54",
+"名稱": "貝萊德世界礦業基金A2歐元"
+},
+"AG80": {
+"MoneyDJ代號": "SHZ72",
+"名稱": "貝萊德世界科技基金A2歐元"
+},
+"AG81": {
+"MoneyDJ代號": "SHZL9",
+"名稱": "貝萊德環球企業債券基金Hedged A2歐元"
+},
+"AG82": {
+"MoneyDJ代號": "SHZ51",
+"名稱": "貝萊德日本特別時機基金A2歐元"
+},
+"AG84": {
+"MoneyDJ代號": "SHZB3",
+"名稱": "貝萊德環球資產配置基金A2歐元"
+},
+"AG85": {
+"MoneyDJ代號": "SHZM7",
+"名稱": "貝萊德美元非投資等級債券基金Hedged A2澳幣"
+},
+"AG86": {
+"MoneyDJ代號": "SHZM6",
+"名稱": "貝萊德美元非投資等級債券基金Hedged A3澳幣"
+},
+"AG89": {
+"MoneyDJ代號": "SHZH8",
+"名稱": "貝萊德印度基金A2美元"
+},
+"AG90": {
+"MoneyDJ代號": "SHZJ0",
+"名稱": "貝萊德環球動力股票基金A2美元"
+},
+"AG91": {
+"MoneyDJ代號": "SHZJ5",
+"名稱": "貝萊德新興市場當地債券基金A3美元"
+},
+"AG97": {
+"MoneyDJ代號": "SHZM4",
+"名稱": "貝萊德ESG社會責任多元資產基金Hedged A2美元"
+},
+"AG98": {
+"MoneyDJ代號": "SHZM3",
+"名稱": "貝萊德環球資產配置基金Hedged A2澳幣"
+},
+"AGA1": {
+"MoneyDJ代號": "SHZN0",
+"名稱": "貝萊德美元非投資等級債券基金A6美元(穩定配息)"
+},
+"AGA2": {
+"MoneyDJ代號": "SHZN1",
+"名稱": "貝萊德亞洲老虎債券基金A6美元(穩定配息)"
+},
+"AGA3": {
+"MoneyDJ代號": "SHZN3",
+"名稱": "貝萊德新興市場債券基金A6美元(穩定配息)"
+},
+"AGA4": {
+"MoneyDJ代號": "SHZN2",
+"名稱": "貝萊德環球非投資等級債券基金A6美元(穩定配息)"
+},
+"AGA7": {
+"MoneyDJ代號": "SHZN4",
+"名稱": "貝萊德環球企業債券基金A6美元(穩定配息)"
+},
+"AGA8": {
+"MoneyDJ代號": "SHZN6",
+"名稱": "貝萊德全球股票收益基金A6美元(穩定配息)"
+},
+"AGA9": {
+"MoneyDJ代號": "SHZN5",
+"名稱": "貝萊德全球股票收益基金A2美元"
+},
+"AGB1": {
+"MoneyDJ代號": "SHZN7",
+"名稱": "貝萊德全球股票收益基金Hedged A2歐元"
+},
+"AGB2": {
+"MoneyDJ代號": "SHZ42",
+"名稱": "貝萊德歐元市場基金A2美元"
+},
+"AGB3": {
+"MoneyDJ代號": "SHZO3",
+"名稱": "貝萊德新興市場債券基金A8多幣別穩定月配息股份-澳幣避險"
+},
+"AGB4": {
+"MoneyDJ代號": "SHZO2",
+"名稱": "貝萊德美元非投資等級債券基金A8多幣別穩定月配息股份-澳幣避險"
+},
+"AGB5": {
+"MoneyDJ代號": "SHZO1",
+"名稱": "貝萊德亞洲老虎債券基金A8多幣別穩定月配息股份-澳幣避險"
+},
+"AGB6": {
+"MoneyDJ代號": "SHZO4",
+"名稱": "貝萊德環球企業債券基金A8多幣別穩定月配息股份-澳幣避險"
+},
+"AGB7": {
+"MoneyDJ代號": "SHZO5",
+"名稱": "貝萊德環球非投資等級債券基金A8多幣別穩定月配息股份-澳幣避險"
+},
+"AGB8": {
+"MoneyDJ代號": "SHZ52",
+"名稱": "貝萊德美國中型企業價值基金A2歐元"
+},
+"AGC1": {
+"MoneyDJ代號": "SHZO9",
+"名稱": "貝萊德日本特別時機基金Hedged A2美元"
+},
+"AGC2": {
+"MoneyDJ代號": "SHZI1",
+"名稱": "貝萊德日本靈活股票基金A2美元"
+},
+"AGC3": {
+"MoneyDJ代號": "SHZF4",
+"名稱": "貝萊德歐洲多元增長股票基金A2美元"
+},
+"AGC4": {
+"MoneyDJ代號": "SHZA79",
+"名稱": "貝萊德環球債券機會基金A2美元"
+},
+"AGC9": {
+"MoneyDJ代號": "SHZS1",
+"名稱": "貝萊德美元非投資等級債券基金A8多幣別穩定月配息股份-南非幣避險"
+},
+"AGD1": {
+"MoneyDJ代號": "SHZR9",
+"名稱": "貝萊德環球非投資等級債券基金A8多幣別穩定月配息股份-南非幣避險"
+},
+"AGD2": {
+"MoneyDJ代號": "SHZS0",
+"名稱": "貝萊德亞洲老虎債券基金A8多幣別穩定月配息股份-南非幣避險"
+},
+"AGD3": {
+"MoneyDJ代號": "SHZ93",
+"名稱": "貝萊德環球非投資等級債券基金A3美元(基金主要投資於符合美國Rule 144A規定之私募性質債券)"
+},
+"AGD5": {
+"MoneyDJ代號": "SHZQ9",
+"名稱": "貝萊德世界健康科學基金Hedged A2澳幣"
+},
+"AGD6": {
+"MoneyDJ代號": "SHZQ4",
+"名稱": "貝萊德智慧數據環球小型企業基金Hedged A2澳幣"
+},
+"AGD7": {
+"MoneyDJ代號": "SHZS3",
+"名稱": "貝萊德全球股票收益基金A8多幣別穩定月配息股份-南非幣避險"
+},
+"AGD9": {
+"MoneyDJ代號": "SHZS5",
+"名稱": "貝萊德新興市場債券基金A8多幣別穩定月配息股份-南非幣避險"
+},
+"AGE1": {
+"MoneyDJ代號": "SHZR7",
+"名稱": "貝萊德歐洲價值型基金Hedged A2美元"
+},
+"AGE2": {
+"MoneyDJ代號": "SHZS8",
+"名稱": "貝萊德歐洲多元增長股票基金Hedged A2美元"
+},
+"AGE3": {
+"MoneyDJ代號": "SHZU0",
+"名稱": "貝萊德全球智慧數據股票入息基金A2美元"
+},
+"AGE4": {
+"MoneyDJ代號": "SHZT9",
+"名稱": "貝萊德全球智慧數據股票入息基金A6美元(穩定配息)"
+},
+"AGE5": {
+"MoneyDJ代號": "SHZU1",
+"名稱": "貝萊德全球智慧數據股票入息基金Hedged A2歐元"
+},
+"AGE6": {
+"MoneyDJ代號": "SHZT7",
+"名稱": "貝萊德全球智慧數據股票入息基金A8多幣別穩定月配息股份-澳幣避險"
+},
+"AGE7": {
+"MoneyDJ代號": "SHZT8",
+"名稱": "貝萊德全球智慧數據股票入息基金A8多幣別穩定月配息股份-紐西蘭幣避險"
+},
+"AGE8": {
+"MoneyDJ代號": "SHZU2",
+"名稱": "貝萊德新興市場股票收益基金A2美元"
+},
+"AGE9": {
+"MoneyDJ代號": "SHZU3",
+"名稱": "貝萊德新興市場股票收益基金A6美元(穩定配息)"
+},
+"AGF1": {
+"MoneyDJ代號": "SHZU7",
+"名稱": "貝萊德ESG社會責任多元資產基金A8多幣別穩定月配息股份-美元幣避險"
+},
+"AGF2": {
+"MoneyDJ代號": "SHZU8",
+"名稱": "貝萊德ESG社會責任多元資產基金Hedged A2澳幣"
+},
+"AGF3": {
+"MoneyDJ代號": "SHZU9",
+"名稱": "貝萊德ESG社會責任多元資產基金Hedged A2南非幣"
+},
+"AGF4": {
+"MoneyDJ代號": "SHZV0",
+"名稱": "貝萊德世界科技基金Hedged A2澳幣"
+},
+"AGF5": {
+"MoneyDJ代號": "SHZR5",
+"名稱": "貝萊德歐洲基金Hedged A2美元"
+},
+"AGF6": {
+"MoneyDJ代號": "SHZV2",
+"名稱": "貝萊德ESG社會責任多元資產基金Hedged A10美元(總報酬穩定配息)"
+},
+"AGF7": {
+"MoneyDJ代號": "SHZV9",
+"名稱": "貝萊德世界科技基金A10美元(總報酬穩定配息)"
+},
+"AGF8": {
+"MoneyDJ代號": "SHZV8",
+"名稱": "貝萊德世界礦業基金A10美元(總報酬穩定配息)"
+},
+"AGF9": {
+"MoneyDJ代號": "SHZV4",
+"名稱": "貝萊德世界能源基金A10美元(總報酬穩定配息)"
+},
+"AGG1": {
+"MoneyDJ代號": "SHZV5",
+"名稱": "貝萊德世界金融基金A10美元(總報酬穩定配息)"
+},
+"AGG2": {
+"MoneyDJ代號": "SHZV6",
+"名稱": "貝萊德世界黃金基金A10美元(總報酬穩定配息)"
+},
+"AGG3": {
+"MoneyDJ代號": "SHZW1",
+"名稱": "貝萊德中國基金A10美元(總報酬穩定配息)"
+},
+"AGG4": {
+"MoneyDJ代號": "SHZW4",
+"名稱": "貝萊德新世代運輸基金A2美元"
+},
+"AGG5": {
+"MoneyDJ代號": "SHZW7",
+"名稱": "貝萊德新世代運輸基金A10美元(總報酬穩定配息)"
+},
+"AGG6": {
+"MoneyDJ代號": "SHZW5",
+"名稱": "貝萊德新世代運輸基金A2歐元"
+},
+"AGG7": {
+"MoneyDJ代號": "SHZW6",
+"名稱": "貝萊德新世代運輸基金Hedged A2歐元"
+},
+"AGG8": {
+"MoneyDJ代號": "SHZX0",
+"名稱": "貝萊德全球智慧數據股票入息基金Hedged A6日圓(穩定配息)"
+},
+"AGG9": {
+"MoneyDJ代號": "SHZH1",
+"名稱": "貝萊德日本特別時機基金A2日圓"
+},
+"AGH1": {
+"MoneyDJ代號": "SHZI0",
+"名稱": "貝萊德日本靈活股票基金A2日圓"
+},
+"AGH2": {
+"MoneyDJ代號": "SHZP1",
+"名稱": "貝萊德日本靈活股票基金Hedged A2美元"
+},
+"AGH3": {
+"MoneyDJ代號": "SHZX2",
+"名稱": "貝萊德美元非投資等級債券基金A10美元(總報酬穩定配息)"
+},
+"AGH4": {
+"MoneyDJ代號": "SHZX3",
+"名稱": "貝萊德美元非投資等級債券基金Hedged A6日圓(穩定配息)"
+},
+"AGH5": {
+"MoneyDJ代號": "SHZ62",
+"名稱": "貝萊德環球非投資等級債券基金A2美元(基金主要投資於符合美國Rule 144A規定之私募性質債券)"
+},
+"AGH6": {
+"MoneyDJ代號": "SHZX4",
+"名稱": "貝萊德環球非投資等級債券基金A10美元(總報酬穩定配息)"
+},
+"AGH7": {
+"MoneyDJ代號": "SHZX5",
+"名稱": "貝萊德環球非投資等級債券基金Hedged A6日圓(穩定配息)"
+},
+"AGH8": {
+"MoneyDJ代號": "SHZX1",
+"名稱": "貝萊德環球企業債券基金A10美元(總報酬穩定配息)"
+},
+"AGH9": {
+"MoneyDJ代號": "SHZX7",
+"名稱": "貝萊德環球企業債券基金Hedged A6日圓(穩定配息)"
+},
+"AGI1": {
+"MoneyDJ代號": "SHZV1",
+"名稱": "貝萊德全球智慧數據股票入息基金A8多幣別穩定月配息股份-南非幣避險"
+},
+"AGI3": {
+"MoneyDJ代號": "SHZR0",
+"名稱": "貝萊德世界礦業基金Hedged A2澳幣"
+},
+"AGI5": {
+"MoneyDJ代號": "SHZW9",
+"名稱": "貝萊德環球資產配置基金Hedged A10澳幣(總報酬穩定配息)"
+},
+"AGI6": {
+"MoneyDJ代號": "SHZA10",
+"名稱": "貝萊德環球資產配置基金Hedged A10日圓(總報酬穩定配息)"
+},
+"AGI7": {
+"MoneyDJ代號": "SHZZ8",
+"名稱": "貝萊德環球資產配置基金Hedged A2日圓"
+},
+"AGI8": {
+"MoneyDJ代號": "SHZW8",
+"名稱": "貝萊德環球資產配置基金A10美元(總報酬穩定配息)"
+},
+"AGI9": {
+"MoneyDJ代號": "SHZA47",
+"名稱": "貝萊德環球資產配置基金A11美元(強化穩定配息)"
+},
+"AGJ1": {
+"MoneyDJ代號": "SHZA48",
+"名稱": "貝萊德環球資產配置基金Hedged A11日圓(強化穩定配息)"
+},
+"AGJ2": {
+"MoneyDJ代號": "SHZA49",
+"名稱": "貝萊德環球資產配置基金Hedged A11南非幣(強化穩定配息)"
+},
+"AGJ3": {
+"MoneyDJ代號": "SHZA43",
+"名稱": "貝萊德全球智慧數據股票入息基金A11美元(強化穩定配息)"
+},
+"AGJ4": {
+"MoneyDJ代號": "SHZA45",
+"名稱": "貝萊德全球智慧數據股票入息基金Hedged A11南非幣(強化穩定配息)"
+},
+"AGJ5": {
+"MoneyDJ代號": "SHZL0",
+"名稱": "貝萊德新興市場債券基金A2歐元"
+},
+"AGJ6": {
+"MoneyDJ代號": "SHZA40",
+"名稱": "貝萊德新興市場債券基金A10美元(總報酬穩定配息)"
+},
+"AGS1": {
+"MoneyDJ代號": "SHZX9",
+"名稱": "貝萊德新興市場中國除外基金Hedged A2歐元"
+},
+"AGS2": {
+"MoneyDJ代號": "SHZX8",
+"名稱": "貝萊德新興市場中國除外基金A2美元"
+},
+"AGS4": {
+"MoneyDJ代號": "SHZA80",
+"名稱": "貝萊德環球債券機會基金A6美元(穩定配息)"
+},
+"AGS5": {
+"MoneyDJ代號": "SHZA78",
+"名稱": "貝萊德環球債券機會基金A11美元(強化穩定配息)"
+},
+"AGS6": {
+"MoneyDJ代號": "SHZA86",
+"名稱": "貝萊德環球債券機會基金Hedged A2日圓"
+},
+"AGS7": {
+"MoneyDJ代號": "SHZA84",
+"名稱": "貝萊德環球債券機會基金Hedged A11日圓(強化穩定配息)"
+},
+"AGS8": {
+"MoneyDJ代號": "SHZA85",
+"名稱": "貝萊德環球債券機會基金Hedged A11南非幣(強化穩定配息)"
+},
+"BG03": {
+"MoneyDJ代號": "SHZA75",
+"名稱": "貝萊德美國靈活股票基金B2美元"
+},
+"BG21": {
+"MoneyDJ代號": "SHZY3",
+"名稱": "貝萊德世界能源基金B2美元"
+},
+"BG22": {
+"MoneyDJ代號": "SHZA67",
+"名稱": "貝萊德世界金融基金B2美元"
+},
+"BG23": {
+"MoneyDJ代號": "SHZY5",
+"名稱": "貝萊德世界黃金基金B2美元"
+},
+"BG24": {
+"MoneyDJ代號": "SHZY4",
+"名稱": "貝萊德世界健康科學基金B2美元"
+},
+"BG25": {
+"MoneyDJ代號": "SHZY6",
+"名稱": "貝萊德世界礦業基金B2美元"
+},
+"BG26": {
+"MoneyDJ代號": "SHZY2",
+"名稱": "貝萊德世界科技基金B2美元"
+},
+"BG30": {
+"MoneyDJ代號": "SHZY14",
+"名稱": "貝萊德環球資產配置基金B10美元(總報酬穩定配息)"
+},
+"BG64": {
+"MoneyDJ代號": "SHZA42",
+"名稱": "貝萊德新興市場債券基金B2美元"
+},
+"BG71": {
+"MoneyDJ代號": "SHZZ5",
+"名稱": "貝萊德環球企業債券基金B2美元"
+},
+"BGC4": {
+"MoneyDJ代號": "SHZA82",
+"名稱": "貝萊德環球債券機會基金B2美元"
+},
+"BGC9": {
+"MoneyDJ代號": "SHZY11",
+"名稱": "貝萊德美元非投資等級債券基金B8多幣別穩定月配息股份-南非幣避險"
+},
+"BGE3": {
+"MoneyDJ代號": "SHZZ2",
+"名稱": "貝萊德全球智慧數據股票入息基金B2美元"
+},
+"BGE4": {
+"MoneyDJ代號": "SHZY7",
+"名稱": "貝萊德全球智慧數據股票入息基金B6美元(穩定配息)"
+},
+"BGF6": {
+"MoneyDJ代號": "SHZY1",
+"名稱": "貝萊德ESG社會責任多元資產基金Hedged B10美元(總報酬穩定配息)"
+},
+"BGF7": {
+"MoneyDJ代號": "SHZA17",
+"名稱": "貝萊德世界科技基金B10美元(總報酬穩定配息)"
+},
+"BGF8": {
+"MoneyDJ代號": "SHZA16",
+"名稱": "貝萊德世界礦業基金B10美元(總報酬穩定配息)"
+},
+"BGG1": {
+"MoneyDJ代號": "SHZA68",
+"名稱": "貝萊德世界金融基金B10美元(總報酬穩定配息)"
+},
+"BGG2": {
+"MoneyDJ代號": "SHZA14",
+"名稱": "貝萊德世界黃金基金B10美元(總報酬穩定配息)"
+},
+"BGG8": {
+"MoneyDJ代號": "SHZY9",
+"名稱": "貝萊德全球智慧數據股票入息基金Hedged B6日圓(穩定配息)"
+},
+"BGH3": {
+"MoneyDJ代號": "SHZY10",
+"名稱": "貝萊德美元非投資等級債券基金B10美元(總報酬穩定配息)"
+},
+"BGH4": {
+"MoneyDJ代號": "SHZY12",
+"名稱": "貝萊德美元非投資等級債券基金Hedged B6日圓(穩定配息)"
+},
+"BGH8": {
+"MoneyDJ代號": "SHZY13",
+"名稱": "貝萊德環球企業債券基金B10美元(總報酬穩定配息)"
+},
+"BGH9": {
+"MoneyDJ代號": "SHZZ6",
+"名稱": "貝萊德環球企業債券基金Hedged B6日圓(穩定配息)"
+},
+"BGI1": {
+"MoneyDJ代號": "SHZY8",
+"名稱": "貝萊德全球智慧數據股票入息基金B8多幣別穩定月配息股份-南非幣避險"
+},
+"BGI2": {
+"MoneyDJ代號": "SHZZ3",
+"名稱": "貝萊德全球智慧數據股票入息基金Hedged B2日圓"
+},
+"BGI4": {
+"MoneyDJ代號": "SHZZ7",
+"名稱": "貝萊德環球資產配置基金B2美元"
+},
+"BGI5": {
+"MoneyDJ代號": "SHZA12",
+"名稱": "貝萊德環球資產配置基金Hedged B10澳幣(總報酬穩定配息)"
+},
+"BGI6": {
+"MoneyDJ代號": "SHZA11",
+"名稱": "貝萊德環球資產配置基金Hedged B10日圓(總報酬穩定配息)"
+},
+"BGI7": {
+"MoneyDJ代號": "SHZZ9",
+"名稱": "貝萊德環球資產配置基金Hedged B2日圓"
+},
+"BGI9": {
+"MoneyDJ代號": "SHZA50",
+"名稱": "貝萊德環球資產配置基金B11美元(強化穩定配息)"
+},
+"BGJ1": {
+"MoneyDJ代號": "SHZA51",
+"名稱": "貝萊德環球資產配置基金Hedged B11日圓(強化穩定配息)"
+},
+"BGJ2": {
+"MoneyDJ代號": "SHZA52",
+"名稱": "貝萊德環球資產配置基金Hedged B11南非幣(強化穩定配息)"
+},
+"BGJ3": {
+"MoneyDJ代號": "SHZA44",
+"名稱": "貝萊德全球智慧數據股票入息基金B11美元(強化穩定配息)"
+},
+"BGJ4": {
+"MoneyDJ代號": "SHZA46",
+"名稱": "貝萊德全球智慧數據股票入息基金Hedged B11南非幣(強化穩定配息)"
+},
+"BGJ6": {
+"MoneyDJ代號": "SHZA41",
+"名稱": "貝萊德新興市場債券基金B10美元(總報酬穩定配息)"
+},
+"BGJ7": {
+"MoneyDJ代號": "SHZA76",
+"名稱": "貝萊德美國靈活股票基金B10美元(總報酬穩定配息)"
+},
+"BGS4": {
+"MoneyDJ代號": "SHZA83",
+"名稱": "貝萊德環球債券機會基金B6美元(穩定配息)"
+},
+"BGS5": {
+"MoneyDJ代號": "SHZA81",
+"名稱": "貝萊德環球債券機會基金B11美元(強化穩定配息)"
+},
+"BGS6": {
+"MoneyDJ代號": "SHZA89",
+"名稱": "貝萊德環球債券機會基金Hedged B2日圓"
+},
+"BGS7": {
+"MoneyDJ代號": "SHZA87",
+"名稱": "貝萊德環球債券機會基金Hedged B11日圓(強化穩定配息)"
+},
+"BGS8": {
+"MoneyDJ代號": "SHZA88",
+"名稱": "貝萊德環球債券機會基金Hedged B11南非幣(強化穩定配息)"
+}
+}
+}

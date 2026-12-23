@@ -4,11 +4,18 @@ on:
   schedule:
     - cron: "17 23 * * 0-4"   # 台灣時間週一至週五 07:17（GitHub 可能延遲）
   workflow_dispatch:            # 可在 Actions 頁手動執行
+    inputs:
+      accept:
+        description: "放行：確認某通路的資料真的變少或大量調整風險等級時才選"
+        type: choice
+        default: 不放行
+        options: [不放行, 彰銀, 國泰, 台新, 北富, 元大, 玉山, 中信, 凱基, 永豐, 群益, 元大證, 富邦證, 全部]
 
 permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write                 # 異常時自動開 Issue
 
 concurrency:
   group: update
@@ -16,13 +23,15 @@ concurrency:
 
 jobs:
   update:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}   # 排隊等候時別人可能已存回新資料，一律拿最新版，避免存檔衝突
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -30,6 +39,8 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python -u check_site.py --rules
       - run: python -u build_site.py
+        env:
+          ACCEPT: ${{ inputs.accept }}
       - run: python -u check_site.py   # 不通過就停在這裡，網站維持原狀
       - name: 存回資料
         run: |
@@ -45,3 +56,8 @@ jobs:
           path: docs
       - id: deploy
         uses: actions/deploy-pages@v5
+      - name: 異常通知
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u alert.py "${{ job.status }}"

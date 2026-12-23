@@ -1,0 +1,21 @@
+name: 互相監看
+
+# 每天看一次另一個網站有沒有正常更新；太久沒更新就在本專案開 Issue（約 20 秒，不抓基金資料）
+on:
+  schedule:
+    - cron: "41 3 * * *"      # 台灣時間每天 11:41（GitHub 可能延遲）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -u alert.py --watch
+        env:
+          GH_TOKEN: ${{ github.token }}
